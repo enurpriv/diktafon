@@ -668,7 +668,7 @@ let sistHort = 0;         // sist vi hørte noe (for tenkepause-grensen)
 let sistTale = 0;         // sist vi hørte ord (for auto-punktum)
 let ventendeTekst = false; // talegjenkjenningen har tekst som ikke er ferdig ennå
 let punktumGjort = true;  // auto-punktum er allerede vurdert etter siste ord
-let feilPaRad = 0;
+let feilPaRad = 0, nektPaRad = 0;
 let behandlet, sisteFerdigRa;   // for å unngå dobbel tekst på Android
 let venterStart = 0;
 
@@ -678,7 +678,11 @@ function lytt(){
   const g = new SR();
   g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
   behandlet = new Set(); sisteFerdigRa = "";
-  g.onstart = () => { feilPaRad = 0; };
+  g.onstart = () => {
+    feilPaRad = 0; nektPaRad = 0;
+    $("banner").classList.add("skjult");
+    if ($("horertekst").textContent.startsWith("Mangler")) $("horertekst").textContent = "…";
+  };
   g.onspeechstart = () => { sistHort = Date.now(); };
   g.onresult = e => {
     const na = Date.now(); sistHort = na;
@@ -709,11 +713,16 @@ function lytt(){
   g.onerror = e => {
     if (e.error === "no-speech" || e.error === "aborted") return;
     if (e.error === "not-allowed" || e.error === "service-not-allowed"){
+      // Skjer også når appen er i bakgrunnen eller startet uten trykk. Da prøver vi igjen stille.
+      if (document.hidden) return;
+      nektPaRad++;
+      if (modus === "venter"){ skalLytte = false; settModus("av"); return; }
+      if (nektPaRad < 3){ feilPaRad++; return; }
       skalLytte = false; settModus("av");
-      visBanner("Appen fikk ikke bruke mikrofonen. Trykk på hengelåsen ved adressefeltet og tillat mikrofon, og prøv igjen.");
+      visBanner("Appen fikk ikke bruke mikrofonen. Kanskje en annen app bruker den? Lukk den og trykk på mikrofonen igjen. Hjelper ikke det: Chrome-innstillinger → Nettstedsinnstillinger → Mikrofon → tillat enurpriv.github.io.");
       return;
     }
-    if (e.error === "network"){ feilPaRad++; $("horertekst").textContent = "Mangler nett – prøver igjen …"; return; }
+    if (e.error === "network"){ feilPaRad++; if (skalLytte && !document.hidden) $("horertekst").textContent = "Mangler nett – prøver igjen …"; return; }
     feilPaRad++;
   };
   g.onend = () => {
@@ -721,7 +730,7 @@ function lytt(){
     ventendeTekst = false;
     if (skalLytte){
       const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150;
-      setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent);
+      setTimeout(() => { if (skalLytte && !gjen && !document.hidden) lytt(); }, vent);
     }
   };
   gjen = g;
@@ -806,6 +815,7 @@ function parTegn(apne, lukke){
 
 $("mik").addEventListener("click", () => {
   if (!SR) return visBanner(STOTTE_TEKST);
+  $("banner").classList.add("skjult"); nektPaRad = 0; feilPaRad = 0;
   if (modus === "dikterer") { settModus("pause"); toast("⏸ Pause"); }
   else settModus("dikterer");
 });

@@ -6,12 +6,9 @@
 En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, som du bearbeider selv etterpå.
 
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
-- **Talekommandoer** med nøkkelordet **«Direktiv»** foran (kan byttes i innstillingene):
-  - start, pause, fortsett, avslutt
-  - punktum, komma, spørsmålstegn, utropstegn, kolon, nytt avsnitt, ny linje
-  - slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre
-  - hjelp (viser kommandolisten)
-  - Sier du «Direktiv» og noe som ikke er en kommando, skrives det som vanlig tekst.
+- **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje. «Sett inn …» og «sette …» virker også.
+- **Styring og sletting** med **«Direktiv»** foran: start, pause, fortsett, avslutt, slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre, hjelp. «Direktiv» virker også foran tegn.
+- Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.

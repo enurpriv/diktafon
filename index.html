@@ -213,7 +213,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
 /* ---------- Innstillinger ---------- */
-const STD = { nokkel:"Direktiv", pause:60, autopunkt:3, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
+const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
@@ -349,7 +349,7 @@ const KOMMANDOER = [
   { id:"pause",    vis:"pause",         ord:["pause"],                             hva:"Stopper å skrive, men lytter etter neste direktiv" },
   { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              hva:"Fortsetter etter pause" },
   { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper helt og lagrer" },
-  { gruppe:"Tegn" },
+  { gruppe:"Tegn og avsnitt", tegn:true },
   { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       hva:"Setter punktum ( . )" },
   { id:"komma",    vis:"komma",         ord:["komma",","],                         hva:"Setter komma ( , )" },
   { id:"sporsmal", vis:"spørsmålstegn", ord:["spørsmålstegn","?"],                 hva:"Setter spørsmålstegn ( ? )" },
@@ -397,6 +397,14 @@ function finnKommando(ordene, i){
   return null;
 }
 
+// Ordet for tegn (standard «Sett»), med varianter talegjenkjenningen kan skrive
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje"]);
+function tegnOrd(){
+  const t = rens((inn.tegnord || "").trim());
+  if (!t) return [];
+  return t === "sett" ? ["sett","set","sette"] : [t];
+}
+
 // Behandle en ferdig bit med tale
 function behandle(tekst){
   if (testerNokkel && modus !== "dikterer") return;   // under test: bare vis hva som ble hørt
@@ -408,6 +416,14 @@ function behandle(tekst){
       const k = finnKommando(ordene, i + 1);
       if (k){ utfor(k.id); i += k.lengde; continue; }
       // ikke en kjent kommando: skrives som vanlig tekst
+    }
+    // «Sett komma», «sett inn punktum», «sette nytt avsnitt» … (bare tegn og avsnitt)
+    if (modus === "dikterer" && tegnOrd().includes(rens(w))){
+      let j = i + 1;
+      if (ordene[j] && rens(ordene[j]) === "inn") j++;
+      const k = finnKommando(ordene, j);
+      if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
+      // ikke et tegn: «sett» skrives som vanlig tekst
     }
     if (modus !== "dikterer") continue;          // venter/pause: bare kommandoer teller
     if (erTegn(w)) leggTilTegn(w); else leggTilOrd(w);
@@ -732,13 +748,15 @@ function visKommandoer(){
   let rader = "";
   for (const k of KOMMANDOER){
     if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${k.gruppe}</td></tr>`; continue; }
-    rader += `<tr><td><span class="nok">${xmlEsc(n)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
+    const forord = TEGN_IDER.has(k.id) && inn.tegnord ? inn.tegnord : n;
+    rader += `<tr><td><span class="nok">${xmlEsc(forord)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
   }
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Kommandoer</h2>
-    <p class="inn">Si alltid <b>«${xmlEsc(n)}»</b> først, så kommandoen. Eksempel: «… og det var det, ${xmlEsc(n)} punktum, ${xmlEsc(n)} nytt avsnitt, neste sak er …».
-    Sier du «${xmlEsc(n)}» og noe som ikke står her, skrives det som vanlig tekst. Store bokstaver etter punktum ordner appen selv.</p>
+    <p class="inn">${inn.tegnord ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(inn.tegnord)}» først, f.eks. «… og så videre, ${xmlEsc(inn.tegnord.toLowerCase())} komma, men …». «${xmlEsc(inn.tegnord)} inn» virker også. ` : ""}
+    <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} slett siste setning».${inn.tegnord ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
+    Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.</p>
     <table class="kom">${rader}</table>`);
 }
 $("hjelpknapp").addEventListener("click", visKommandoer);
@@ -749,11 +767,16 @@ function visInnstillinger(){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Innstillinger</h2>
     <div class="felt">
-      <label for="i-nok">Nøkkelord for kommandoer</label>
+      <label for="i-nok">Nøkkelord for styring og sletting</label>
       <input type="text" id="i-nok" value="${xmlEsc(inn.nokkel)}">
       <small>Ett ord du sjelden sier ellers. Test at appen hører det riktig:</small>
       <button class="radknapp" id="testknapp" style="margin-top:8px">🎙 Test nøkkelordet</button>
       <div class="testboks" id="testboks">Trykk «Test», og si nøkkelordet noen ganger.</div>
+    </div>
+    <div class="felt">
+      <label for="i-tegn">Ord foran tegn og avsnitt</label>
+      <input type="text" id="i-tegn" value="${xmlEsc(inn.tegnord || "")}">
+      <small>Standard «Sett», som i «sett komma». La feltet stå tomt for å bruke bare nøkkelordet over.</small>
     </div>
     <div class="felt">
       <label for="i-pause">Tenkepause før den avslutter</label>
@@ -774,6 +797,7 @@ function visInnstillinger(){
     </div>
     <div class="felt"><button class="knapp" id="slettdok" style="color:var(--rod)">🗑 Slett dette diktatet</button></div>`);
   $("i-nok").oninput = e => { inn.nokkel = e.target.value.trim().split(/\s+/)[0] || STD.nokkel; lagreInn(); if (modus === "venter") settModus("venter"); };
+  $("i-tegn").oninput = e => { inn.tegnord = e.target.value.trim().split(/\s+/)[0] || ""; lagreInn(); };
   $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
   $("i-auto").onchange = e => { inn.autopunkt = +e.target.value; lagreInn(); };
   $("i-start").onchange = e => { inn.lyttVedStart = e.target.checked; lagreInn(); };

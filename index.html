@@ -213,7 +213,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
 /* ---------- Innstillinger ---------- */
-const STD = { nokkel:"Direktiv", pause:60, autopunkt:5, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
+const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
@@ -349,7 +349,7 @@ const KOMMANDOER = [
   { id:"pause",    vis:"pause",         ord:["pause"],                             hva:"Stopper å skrive, men lytter etter neste direktiv" },
   { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              hva:"Fortsetter etter pause" },
   { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper helt og lagrer" },
-  { gruppe:"Tegn" },
+  { gruppe:"Tegn og avsnitt", tegn:true },
   { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       hva:"Setter punktum ( . )" },
   { id:"komma",    vis:"komma",         ord:["komma",","],                         hva:"Setter komma ( , )" },
   { id:"sporsmal", vis:"spørsmålstegn", ord:["spørsmålstegn","?"],                 hva:"Setter spørsmålstegn ( ? )" },
@@ -397,6 +397,14 @@ function finnKommando(ordene, i){
   return null;
 }
 
+// Ordet for tegn (standard «Sett»), med varianter talegjenkjenningen kan skrive
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje"]);
+function tegnOrd(){
+  const t = rens((inn.tegnord || "").trim());
+  if (!t) return [];
+  return t === "sett" ? ["sett","set","sette"] : [t];
+}
+
 // Behandle en ferdig bit med tale
 function behandle(tekst){
   if (testerNokkel && modus !== "dikterer") return;   // under test: bare vis hva som ble hørt
@@ -408,6 +416,14 @@ function behandle(tekst){
       const k = finnKommando(ordene, i + 1);
       if (k){ utfor(k.id); i += k.lengde; continue; }
       // ikke en kjent kommando: skrives som vanlig tekst
+    }
+    // «Sett komma», «sett inn punktum», «sette nytt avsnitt» … (bare tegn og avsnitt)
+    if (modus === "dikterer" && tegnOrd().includes(rens(w))){
+      let j = i + 1;
+      if (ordene[j] && rens(ordene[j]) === "inn") j++;
+      const k = finnKommando(ordene, j);
+      if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
+      // ikke et tegn: «sett» skrives som vanlig tekst
     }
     if (modus !== "dikterer") continue;          // venter/pause: bare kommandoer teller
     if (erTegn(w)) leggTilTegn(w); else leggTilOrd(w);
@@ -445,8 +461,9 @@ let modus = "av";
 let gjen = null;          // aktiv gjenkjenning
 let skalLytte = false;
 let sistHort = 0;         // sist vi hørte noe (for tenkepause-grensen)
-let sistFerdig = 0;       // sist en setning ble ferdig (for auto-punktum)
-let ytringStart = 0;      // når neste ytring begynte
+let sistTale = 0;         // sist vi hørte ord (for auto-punktum)
+let ventendeTekst = false; // talegjenkjenningen har tekst som ikke er ferdig ennå
+let punktumGjort = true;  // auto-punktum er allerede vurdert etter siste ord
 let feilPaRad = 0;
 let behandlet, sisteFerdigRa;   // for å unngå dobbel tekst på Android
 let venterStart = 0;
@@ -472,20 +489,16 @@ function lytt(){
         if (erAndroid && sisteFerdigRa && t.startsWith(sisteFerdigRa)){ const ny = t.slice(sisteFerdigRa.length); sisteFerdigRa = t; t = ny; }
         else sisteFerdigRa = t;
         if (!t.trim()) continue;
-        // Auto-punktum hvis det var en lang pause før denne ytringen
-        const start = ytringStart || na;
-        if (modus === "dikterer" && inn.autopunkt && sistFerdig && (start - sistFerdig) > inn.autopunkt * 1000){
-          const forste = rens(ordliste(t)[0] || "");
-          if (forste !== rens(inn.nokkel)) autoPunktum();
-        }
+        if (!ventendeTekst) sistTale = na;
         behandle(t);
-        sistFerdig = Date.now(); ytringStart = 0;
+        punktumGjort = false;
         if (testerNokkel) testResultat(t);
       } else {
-        if (!ytringStart) ytringStart = na;
         foreløpig += r[0].transcript;
       }
     }
+    ventendeTekst = !!foreløpig.trim();
+    if (ventendeTekst) sistTale = na;
     $("horertekst").textContent = foreløpig || "…";
     if (testerNokkel && foreløpig) $("testboks").textContent = "Hører: " + foreløpig;
   };
@@ -501,6 +514,7 @@ function lytt(){
   };
   g.onend = () => {
     gjen = null;
+    ventendeTekst = false;
     if (skalLytte){
       const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150;
       setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent);
@@ -525,7 +539,7 @@ function settModus(m){
   $("ferdig").disabled = (m === "av");
   if (m === "av"){ stoppLytting(); slippSkjerm(); }
   else {
-    if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); sistFerdig = 0; startLydopptak(); }
+    if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); punktumGjort = true; ventendeTekst = false; startLydopptak(); }
     else stoppLydopptak();
     if (m === "venter") venterStart = Date.now();
     lytt(); holdSkjermVaken();
@@ -567,6 +581,10 @@ function oppdaterRing(){
 }
 const tidTekst = s => s < 60 ? Math.round(s) + " s" : (Math.floor(s/60) + " min" + (Math.round(s%60) ? " " + Math.round(s%60) + " s" : ""));
 setInterval(() => {
+  // Auto-punktum: ingen nye ord på en stund, og ingenting som venter på å bli skrevet
+  if (modus === "dikterer" && inn.autopunkt && !punktumGjort && !ventendeTekst && Date.now() - sistTale > inn.autopunkt * 1000){
+    punktumGjort = true; autoPunktum();
+  }
   if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){
     avslutt("Avsluttet etter " + tidTekst(inn.pause) + " stillhet – lagret");
   }
@@ -730,13 +748,15 @@ function visKommandoer(){
   let rader = "";
   for (const k of KOMMANDOER){
     if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${k.gruppe}</td></tr>`; continue; }
-    rader += `<tr><td><span class="nok">${xmlEsc(n)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
+    const forord = TEGN_IDER.has(k.id) && inn.tegnord ? inn.tegnord : n;
+    rader += `<tr><td><span class="nok">${xmlEsc(forord)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
   }
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Kommandoer</h2>
-    <p class="inn">Si alltid <b>«${xmlEsc(n)}»</b> først, så kommandoen. Eksempel: «… og det var det, ${xmlEsc(n)} punktum, ${xmlEsc(n)} nytt avsnitt, neste sak er …».
-    Sier du «${xmlEsc(n)}» og noe som ikke står her, skrives det som vanlig tekst. Store bokstaver etter punktum ordner appen selv.</p>
+    <p class="inn">${inn.tegnord ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(inn.tegnord)}» først, f.eks. «… og så videre, ${xmlEsc(inn.tegnord.toLowerCase())} komma, men …». «${xmlEsc(inn.tegnord)} inn» virker også. ` : ""}
+    <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} slett siste setning».${inn.tegnord ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
+    Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.</p>
     <table class="kom">${rader}</table>`);
 }
 $("hjelpknapp").addEventListener("click", visKommandoer);
@@ -747,11 +767,16 @@ function visInnstillinger(){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Innstillinger</h2>
     <div class="felt">
-      <label for="i-nok">Nøkkelord for kommandoer</label>
+      <label for="i-nok">Nøkkelord for styring og sletting</label>
       <input type="text" id="i-nok" value="${xmlEsc(inn.nokkel)}">
       <small>Ett ord du sjelden sier ellers. Test at appen hører det riktig:</small>
       <button class="radknapp" id="testknapp" style="margin-top:8px">🎙 Test nøkkelordet</button>
       <div class="testboks" id="testboks">Trykk «Test», og si nøkkelordet noen ganger.</div>
+    </div>
+    <div class="felt">
+      <label for="i-tegn">Ord foran tegn og avsnitt</label>
+      <input type="text" id="i-tegn" value="${xmlEsc(inn.tegnord || "")}">
+      <small>Standard «Sett», som i «sett komma». La feltet stå tomt for å bruke bare nøkkelordet over.</small>
     </div>
     <div class="felt">
       <label for="i-pause">Tenkepause før den avslutter</label>
@@ -760,7 +785,7 @@ function visInnstillinger(){
     </div>
     <div class="felt">
       <label for="i-auto">Automatisk punktum ved pause</label>
-      <select id="i-auto">${valg([[0,"Av"],[3,"Etter 3 sekunder"],[5,"Etter 5 sekunder"],[8,"Etter 8 sekunder"]], inn.autopunkt)}</select>
+      <select id="i-auto">${valg([[0,"Av"],[2,"Etter 2 sekunder"],[3,"Etter 3 sekunder"],[4,"Etter 4 sekunder"],[5,"Etter 5 sekunder"],[8,"Etter 8 sekunder"]], inn.autopunkt)}</select>
       <small>Setter punktum hvis du glemte det og tok en pause. Slå av hvis det blir feil.</small>
     </div>
     <div class="felt bryter"><label for="i-start">Lytt etter «${xmlEsc(inn.nokkel)} start» når appen åpnes</label><input type="checkbox" id="i-start" ${inn.lyttVedStart ? "checked" : ""}></div>
@@ -772,6 +797,7 @@ function visInnstillinger(){
     </div>
     <div class="felt"><button class="knapp" id="slettdok" style="color:var(--rod)">🗑 Slett dette diktatet</button></div>`);
   $("i-nok").oninput = e => { inn.nokkel = e.target.value.trim().split(/\s+/)[0] || STD.nokkel; lagreInn(); if (modus === "venter") settModus("venter"); };
+  $("i-tegn").oninput = e => { inn.tegnord = e.target.value.trim().split(/\s+/)[0] || ""; lagreInn(); };
   $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
   $("i-auto").onchange = e => { inn.autopunkt = +e.target.value; lagreInn(); };
   $("i-start").onchange = e => { inn.lyttVedStart = e.target.checked; lagreInn(); };

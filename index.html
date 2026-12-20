@@ -284,9 +284,11 @@ $("nyttdok").addEventListener("click", () => { if (modus === "dikterer") settMod
 /* ---------- Skrive inn tekst: mellomrom, store bokstaver, tegn ---------- */
 const slutterSetning = t => /(^|[.!?]\s*|\n\s*)$/.test(t);   // tom tekst, etter . ! ? eller ny linje
 const stor = w => w.charAt(0).toLocaleUpperCase("nb-NO") + w.slice(1);
-function leggTilOrd(w){
+function leggTilOrd(w, forsteIBit){
   let t = hentTekst();
   if (slutterSetning(t)) w = stor(w);
+  // Talegjenkjenningen gir stor forbokstav etter hver pause. Midt i en setning gjøres den liten igjen.
+  else if (forsteIBit && /^\p{Lu}\p{Ll}*$/u.test(w)) w = w.charAt(0).toLocaleLowerCase("nb-NO") + w.slice(1);
   if (t && !/\s$/.test(t)) t += " ";
   settTekst(t + w);
 }
@@ -410,6 +412,7 @@ function behandle(tekst){
   if (testerNokkel && modus !== "dikterer") return;   // under test: bare vis hva som ble hørt
   const ordene = ordliste(tekst);
   const nok = rens(inn.nokkel.trim());
+  let forste = true;
   for (let i = 0; i < ordene.length; i++){
     const w = ordene[i];
     if (rens(w) === nok){
@@ -426,7 +429,7 @@ function behandle(tekst){
       // ikke et tegn: «sett» skrives som vanlig tekst
     }
     if (modus !== "dikterer") continue;          // venter/pause: bare kommandoer teller
-    if (erTegn(w)) leggTilTegn(w); else leggTilOrd(w);
+    if (erTegn(w)) leggTilTegn(w); else { leggTilOrd(w, forste); forste = false; }
   }
 }
 

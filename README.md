@@ -12,7 +12,7 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
   - slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre
   - hjelp (viser kommandolisten)
   - Sier du «Direktiv» og noe som ikke er en kommando, skrives det som vanlig tekst.
-- **Stor forbokstav** etter punktum ordnes automatisk, og den kan sette punktum selv ved pause (kan slås av).
+- **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
 - **Lagre / del:** som Word-fil eller tekstfil til OneDrive, Google Disk eller annet via telefonens delemeny. Eller kopier teksten.

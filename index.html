@@ -213,7 +213,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
 /* ---------- Innstillinger ---------- */
-const STD = { nokkel:"Direktiv", pause:60, autopunkt:5, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
+const STD = { nokkel:"Direktiv", pause:60, autopunkt:3, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
@@ -445,8 +445,9 @@ let modus = "av";
 let gjen = null;          // aktiv gjenkjenning
 let skalLytte = false;
 let sistHort = 0;         // sist vi hørte noe (for tenkepause-grensen)
-let sistFerdig = 0;       // sist en setning ble ferdig (for auto-punktum)
-let ytringStart = 0;      // når neste ytring begynte
+let sistTale = 0;         // sist vi hørte ord (for auto-punktum)
+let ventendeTekst = false; // talegjenkjenningen har tekst som ikke er ferdig ennå
+let punktumGjort = true;  // auto-punktum er allerede vurdert etter siste ord
 let feilPaRad = 0;
 let behandlet, sisteFerdigRa;   // for å unngå dobbel tekst på Android
 let venterStart = 0;
@@ -472,20 +473,16 @@ function lytt(){
         if (erAndroid && sisteFerdigRa && t.startsWith(sisteFerdigRa)){ const ny = t.slice(sisteFerdigRa.length); sisteFerdigRa = t; t = ny; }
         else sisteFerdigRa = t;
         if (!t.trim()) continue;
-        // Auto-punktum hvis det var en lang pause før denne ytringen
-        const start = ytringStart || na;
-        if (modus === "dikterer" && inn.autopunkt && sistFerdig && (start - sistFerdig) > inn.autopunkt * 1000){
-          const forste = rens(ordliste(t)[0] || "");
-          if (forste !== rens(inn.nokkel)) autoPunktum();
-        }
+        if (!ventendeTekst) sistTale = na;
         behandle(t);
-        sistFerdig = Date.now(); ytringStart = 0;
+        punktumGjort = false;
         if (testerNokkel) testResultat(t);
       } else {
-        if (!ytringStart) ytringStart = na;
         foreløpig += r[0].transcript;
       }
     }
+    ventendeTekst = !!foreløpig.trim();
+    if (ventendeTekst) sistTale = na;
     $("horertekst").textContent = foreløpig || "…";
     if (testerNokkel && foreløpig) $("testboks").textContent = "Hører: " + foreløpig;
   };
@@ -501,6 +498,7 @@ function lytt(){
   };
   g.onend = () => {
     gjen = null;
+    ventendeTekst = false;
     if (skalLytte){
       const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150;
       setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent);
@@ -525,7 +523,7 @@ function settModus(m){
   $("ferdig").disabled = (m === "av");
   if (m === "av"){ stoppLytting(); slippSkjerm(); }
   else {
-    if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); sistFerdig = 0; startLydopptak(); }
+    if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); punktumGjort = true; ventendeTekst = false; startLydopptak(); }
     else stoppLydopptak();
     if (m === "venter") venterStart = Date.now();
     lytt(); holdSkjermVaken();
@@ -567,6 +565,10 @@ function oppdaterRing(){
 }
 const tidTekst = s => s < 60 ? Math.round(s) + " s" : (Math.floor(s/60) + " min" + (Math.round(s%60) ? " " + Math.round(s%60) + " s" : ""));
 setInterval(() => {
+  // Auto-punktum: ingen nye ord på en stund, og ingenting som venter på å bli skrevet
+  if (modus === "dikterer" && inn.autopunkt && !punktumGjort && !ventendeTekst && Date.now() - sistTale > inn.autopunkt * 1000){
+    punktumGjort = true; autoPunktum();
+  }
   if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){
     avslutt("Avsluttet etter " + tidTekst(inn.pause) + " stillhet – lagret");
   }
@@ -760,7 +762,7 @@ function visInnstillinger(){
     </div>
     <div class="felt">
       <label for="i-auto">Automatisk punktum ved pause</label>
-      <select id="i-auto">${valg([[0,"Av"],[3,"Etter 3 sekunder"],[5,"Etter 5 sekunder"],[8,"Etter 8 sekunder"]], inn.autopunkt)}</select>
+      <select id="i-auto">${valg([[0,"Av"],[2,"Etter 2 sekunder"],[3,"Etter 3 sekunder"],[4,"Etter 4 sekunder"],[5,"Etter 5 sekunder"],[8,"Etter 8 sekunder"]], inn.autopunkt)}</select>
       <small>Setter punktum hvis du glemte det og tok en pause. Slå av hvis det blir feil.</small>
     </div>
     <div class="felt bryter"><label for="i-start">Lytt etter «${xmlEsc(inn.nokkel)} start» når appen åpnes</label><input type="checkbox" id="i-start" ${inn.lyttVedStart ? "checked" : ""}></div>

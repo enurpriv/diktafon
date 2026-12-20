@@ -6,12 +6,13 @@
 En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, som du bearbeider selv etterpå.
 
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
-- **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje. «Sett inn …» og «sette …» virker også.
-- **Styring og sletting** med **«Direktiv»** foran: start, pause, fortsett, avslutt, slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre, hjelp. «Direktiv» virker også foran tegn.
+- **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje, sett anførselstegn (« første gang, » neste gang), sett parentes. «Sett inn …» og «sette …» virker også.
+- **Styring og sletting** med **«Direktiv»** foran: start, pause, fortsett, avslutt, forkast, slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre, hjelp. «Direktiv» virker også foran tegn.
 - Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
+- **Avslutt** lagrer i listen og gir blank skjerm for nytt diktat, med en stripe for «Del» eller «Åpne igjen». **Forkast** stopper uten å lagre, og kan angres i 10 sekunder. Tomme diktater havner ikke i listen.
 - **Lagre / del:** som Word-fil eller tekstfil til OneDrive, Google Disk eller annet via telefonens delemeny. Eller kopier teksten.
 - **Holder skjermen på** mens den lytter.
 - **Lytter etter «Direktiv start»** når appen åpnes (når mikrofonen er tillatt).

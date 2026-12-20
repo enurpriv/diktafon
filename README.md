@@ -10,6 +10,7 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 - **Styring og sletting** med **«Direktiv»** foran: start, pause, fortsett, avslutt, forkast, slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre, hjelp. «Direktiv» virker også foran tegn.
 - Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
+- **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep velger du «Vis avkrysningsbokser».
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
 - **Avslutt** lagrer i listen og gir blank skjerm for nytt diktat, med en stripe for «Del» eller «Åpne igjen». **Forkast** stopper uten å lagre, og kan angres i 10 sekunder. Tomme diktater havner ikke i listen.

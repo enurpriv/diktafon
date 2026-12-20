@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diktafon</title>
+<meta name="theme-color" content="#1546c8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ---------- Farger og grunnoppsett ---------- */
+:root{
+  --bg:#eef2f8; --flate:#ffffff; --flate2:#f5f7fb; --tekst:#16203a; --tekst2:#5d6782; --linje:#dbe1ec;
+  --bla:#1d5cf0; --bla2:#0e3aa8; --rod:#e5344c; --gul:#f2a516; --gronn:#18a46b;
+  --skygge:0 10px 30px rgba(20,40,90,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0c1222; --flate:#151d33; --flate2:#1b2440; --tekst:#e9edf7; --tekst2:#9aa5c2; --linje:#26314f;
+         --bla:#4d84ff; --bla2:#2b5ee0; --skygge:0 10px 30px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tekst);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.skjult{display:none!important}
+
+/* ---------- Topplinje ---------- */
+header{background:linear-gradient(135deg,#1d5cf0,#0b2f93);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+  display:flex;align-items:center;gap:10px;box-shadow:0 4px 18px rgba(10,40,120,.3);position:relative;z-index:5}
+header .logo{width:34px;height:34px;border-radius:9px;background:url(icon-192.png) center/cover;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header h1{font-size:1.2rem;margin:0;font-weight:700;letter-spacing:.2px}
+.status{margin-left:6px;font-size:.78rem;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.status .prikk{width:8px;height:8px;border-radius:50%;background:#9fb3e6}
+.status.dikterer .prikk{background:#ff5d72;animation:blink 1s infinite}
+.status.venter .prikk{background:#7fe3b5;animation:blink 2s infinite}
+.status.pause .prikk{background:var(--gul)}
+@keyframes blink{50%{opacity:.25}}
+header .rom{flex:1}
+.ikonknapp{background:rgba(255,255,255,.14);border:0;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;color:#fff}
+.ikonknapp:active{background:rgba(255,255,255,.3)}
+.ikonknapp svg{width:22px;height:22px}
+
+/* ---------- Hovedområde ---------- */
+.ramme{flex:1;display:flex;min-height:0}
+aside{width:290px;flex:none;background:var(--flate);border-right:1px solid var(--linje);display:flex;flex-direction:column;min-height:0}
+aside .topp{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+aside h2{margin:0;font-size:1rem}
+#dokliste{overflow:auto;padding:4px 10px 16px;flex:1}
+.dok{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:10px 12px;margin-bottom:4px;display:block}
+.dok:hover{background:var(--flate2)}
+.dok.aktiv{background:var(--flate2);border-color:var(--bla)}
+.dok b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dok small{color:var(--tekst2);font-size:.78rem}
+.nyknapp{border:0;background:var(--bla);color:#fff;border-radius:10px;padding:6px 12px;font-size:.9rem;font-weight:600}
+
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px;gap:10px;max-width:980px;margin:0 auto;width:100%}
+.tittelrad{display:flex;gap:8px;align-items:center}
+#tittel{flex:1;font:inherit;font-size:1.15rem;font-weight:700;border:0;background:transparent;color:var(--tekst);padding:6px 4px;border-bottom:2px solid transparent;min-width:0}
+#tittel:focus{outline:none;border-bottom-color:var(--bla)}
+.ord{color:var(--tekst2);font-size:.8rem;white-space:nowrap}
+.ark{flex:1;min-height:0;background:var(--flate);border-radius:18px;box-shadow:var(--skygge);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--linje)}
+#tekst{flex:1;width:100%;border:0;resize:none;background:transparent;color:var(--tekst);font:inherit;font-size:var(--skrift,1.08rem);line-height:1.6;padding:18px 20px;outline:none}
+#tekst::placeholder{color:var(--tekst2)}
+#horer{min-height:2.2em;padding:6px 20px 10px;color:var(--tekst2);font-style:italic;border-top:1px dashed var(--linje);font-size:.95rem;display:flex;gap:8px;align-items:flex-start}
+#horer .etikett{font-style:normal;font-size:.72rem;background:var(--flate2);border:1px solid var(--linje);padding:1px 8px;border-radius:999px;margin-top:2px;white-space:nowrap}
+#lydliste{padding:0 20px 10px}
+#lydliste .lyd{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.85rem;color:var(--tekst2)}
+#lydliste audio{height:34px;flex:1;min-width:0}
+
+/* ---------- Kontrollpanel nederst ---------- */
+.kontroll{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.sideknapp{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--tekst2);font-size:.8rem;min-width:70px}
+.sideknapp .sirkel{width:52px;height:52px;border-radius:50%;background:var(--flate);border:1px solid var(--linje);display:grid;place-items:center;box-shadow:var(--skygge);color:var(--tekst)}
+.sideknapp svg{width:24px;height:24px}
+.sideknapp:disabled{opacity:.35}
+.mikwrap{position:relative;width:104px;height:104px;flex:none}
+.mikwrap svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .spor{stroke:var(--linje)}
+.ring .fyll{stroke:var(--gul);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+#mik{position:absolute;inset:9px;border-radius:50%;border:0;background:linear-gradient(145deg,#2f6dff,#1239b5);color:#fff;
+  display:grid;place-items:center;box-shadow:0 10px 25px rgba(29,92,240,.45)}
+#mik svg{width:38px;height:38px}
+#mik.dikterer{background:linear-gradient(145deg,#ff5d72,#c31a36);box-shadow:0 10px 25px rgba(229,52,76,.5);animation:puls 1.6s infinite}
+#mik.pause{background:linear-gradient(145deg,#ffc04a,#d9870b);box-shadow:0 10px 25px rgba(242,165,22,.45)}
+#mik.venter{background:linear-gradient(145deg,#2fd193,#0f8a5c);box-shadow:0 10px 25px rgba(24,164,107,.45);animation:puls 2.6s infinite}
+@keyframes puls{0%{box-shadow:0 0 0 0 rgba(255,93,114,.55),0 10px 25px rgba(0,0,0,.2)}70%{box-shadow:0 0 0 18px rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}100%{box-shadow:0 0 0 0 rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}}
+.miketikett{text-align:center;font-size:.85rem;color:var(--tekst2);margin-top:-4px}
+#stille{text-align:center;font-size:.78rem;color:var(--tekst2);min-height:1.2em}
+
+/* ---------- Paneler (kommandoer, innstillinger, deling) ---------- */
+.bakgrunn{position:fixed;inset:0;background:rgba(5,12,30,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:inn .2s}
+@media(min-width:700px){.bakgrunn{align-items:center}}
+@keyframes inn{from{opacity:0}}
+.panel{background:var(--flate);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom));box-shadow:var(--skygge)}
+@media(min-width:700px){.panel{border-radius:22px}}
+.panel h2{margin:0 0 4px;font-size:1.25rem}
+.panel .lukk{float:right;border:0;background:var(--flate2);border-radius:10px;padding:6px 12px}
+.panel p.inn{color:var(--tekst2);margin:4px 0 14px;font-size:.92rem}
+table.kom{width:100%;border-collapse:collapse;font-size:.95rem}
+table.kom td{padding:8px 6px;border-bottom:1px solid var(--linje);vertical-align:top}
+table.kom td:first-child{font-weight:600;white-space:nowrap}
+table.kom .nok{color:var(--bla)}
+table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;padding-top:16px;border-bottom:0}
+.felt{margin:14px 0}
+.felt label{display:block;font-weight:600;margin-bottom:4px}
+.felt small{display:block;color:var(--tekst2);font-size:.82rem;margin-top:3px}
+.felt input[type=text],.felt select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--linje);background:var(--flate2);color:var(--tekst)}
+.bryter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bryter input{width:22px;height:22px;accent-color:var(--bla)}
+.knapp{border:0;border-radius:12px;padding:11px 16px;font-weight:600;background:var(--flate2);border:1px solid var(--linje);width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.knapp.hoved{background:var(--bla);color:#fff;border-color:var(--bla)}
+.knapp svg{width:22px;height:22px;flex:none}
+.knapp small{display:block;font-weight:400;opacity:.75;font-size:.8rem}
+.testboks{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--flate2);border:1px solid var(--linje);font-size:.9rem;min-height:2.6em}
+.radknapp{border:0;border-radius:10px;padding:8px 14px;background:var(--bla);color:#fff;font-weight:600}
+.rod{color:var(--rod)}
+
+/* ---------- Melding (toast) ---------- */
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-20px);background:#111a33;color:#fff;padding:9px 16px;border-radius:999px;
+  font-size:.92rem;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:30;pointer-events:none;white-space:nowrap}
+#toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{background:#fff3d6;color:#6b4a00;padding:10px 14px;font-size:.9rem;border-bottom:1px solid #f0d58f}
+
+/* ---------- Mobil: dokumentlisten blir en skuff ---------- */
+#dokknapp{display:none}
+@media(max-width:899px){
+  aside{position:fixed;top:0;bottom:0;left:0;z-index:15;transform:translateX(-105%);transition:transform .25s;box-shadow:var(--skygge);padding-top:env(safe-area-inset-top)}
+  aside.apen{transform:none}
+  #dokknapp{display:grid}
+  main{padding:10px}
+  .skjerm{position:fixed;inset:0;background:rgba(5,12,30,.4);z-index:14}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="ikonknapp" id="dokknapp" title="Dokumenter" aria-label="Dokumenter">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="logo"></div>
+  <h1>Diktafon</h1>
+  <div class="status" id="status"><span class="prikk"></span><span id="statustekst">Klar</span></div>
+  <div class="rom"></div>
+  <button class="ikonknapp" id="hjelpknapp" title="Kommandoer" aria-label="Kommandoer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+  </button>
+  <button class="ikonknapp" id="innstknapp" title="Innstillinger" aria-label="Innstillinger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+<div class="banner skjult" id="banner"></div>
+
+<div class="ramme">
+  <aside id="sidepanel">
+    <div class="topp"><h2>Mine diktater</h2><button class="nyknapp" id="nyttdok">+ Nytt</button></div>
+    <div id="dokliste"></div>
+  </aside>
+  <div class="skjerm skjult" id="skjerm"></div>
+
+  <main>
+    <div class="tittelrad">
+      <input id="tittel" aria-label="Tittel" placeholder="Tittel">
+      <span class="ord" id="ord">0 ord</span>
+    </div>
+    <div class="ark">
+      <textarea id="tekst" placeholder="Trykk på mikrofonen, eller si «Direktiv start», og begynn å snakke. Teksten kommer her, og du kan rette i den med tastaturet når du vil."></textarea>
+      <div id="horer"><span class="etikett">Hører</span><span id="horertekst">…</span></div>
+      <div id="lydliste"></div>
+    </div>
+    <div id="stille"></div>
+    <div class="kontroll">
+      <button class="sideknapp" id="ferdig" disabled>
+        <span class="sirkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>Avslutt
+      </button>
+      <div>
+        <div class="mikwrap">
+          <svg class="ring" viewBox="0 0 104 104"><circle class="spor" cx="52" cy="52" r="48"/><circle class="fyll" id="ringfyll" cx="52" cy="52" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
+          <button id="mik" aria-label="Start">
+            <svg id="mikikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>
+          </button>
+        </div>
+        <div class="miketikett" id="miketikett">Start</div>
+      </div>
+      <button class="sideknapp" id="delknapp">
+        <span class="sirkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></span>Lagre / del
+      </button>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<!-- Paneler fylles inn av skriptet -->
+<div class="bakgrunn skjult" id="panelbg"><div class="panel" id="panel"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   DIKTAFON
+   Gjør tale om til tekst med nettleserens innebygde talegjenkjenning
+   (Chrome/Edge, norsk bokmål). Lytter videre gjennom tenkepauser til
+   pausen blir lengre enn grensen du har valgt. Kommandoer sies med
+   nøkkelordet (standard «Direktiv») foran, f.eks. «Direktiv punktum».
+   Alt lagres fortløpende på telefonen (localStorage / IndexedDB).
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const erAndroid = /Android/i.test(navigator.userAgent);
+
+/* ---------- Innstillinger ---------- */
+const STD = { nokkel:"Direktiv", pause:60, autopunkt:5, lyttVedStart:true, vaken:true, lyd:false, skrift:1.08 };
+let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
+const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
+document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
+
+/* ---------- Dokumenter (lagres på telefonen) ---------- */
+let doker = JSON.parse(localStorage.getItem("diktafon-doker") || "[]");
+let aktivId = localStorage.getItem("diktafon-aktiv");
+let lagreTimer = null;
+function lagreDoker(straks){
+  clearTimeout(lagreTimer);
+  const gjor = () => {
+    try { localStorage.setItem("diktafon-doker", JSON.stringify(doker)); localStorage.setItem("diktafon-aktiv", aktivId || ""); }
+    catch(e){ toast("Klarte ikke å lagre – lagringen på telefonen er full"); }
+  };
+  straks ? gjor() : (lagreTimer = setTimeout(gjor, 400));
+}
+const navnFraDato = d => "Diktat " + d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"}) + " kl. " + d.toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
+function nyttDok(){
+  const n = new Date();
+  const d = { id: "d" + n.getTime(), tittel: navnFraDato(n), tekst: "", opprettet: n.getTime(), endret: n.getTime() };
+  doker.unshift(d); aktivId = d.id; angreStabel = [];
+  lagreDoker(true); visDok(); tegnListe();
+  return d;
+}
+const aktiv = () => doker.find(d => d.id === aktivId);
+function hentTekst(){ return aktiv() ? aktiv().tekst : ""; }
+function settTekst(t){
+  const d = aktiv() || nyttDok();
+  d.tekst = t; d.endret = Date.now();
+  const ta = $("tekst");
+  if (ta.value !== t){
+    const nederst = ta.scrollHeight - ta.scrollTop - ta.clientHeight < 80;
+    ta.value = t;
+    if (nederst || document.activeElement !== ta) ta.scrollTop = ta.scrollHeight;
+  }
+  oppdaterOrd(); lagreDoker(); tegnListe();
+}
+function oppdaterOrd(){
+  const n = (hentTekst().match(/\S+/g) || []).length;
+  $("ord").textContent = n + (n === 1 ? " ord" : " ord");
+}
+function visDok(){
+  const d = aktiv();
+  $("tittel").value = d ? d.tittel : "";
+  $("tekst").value = d ? d.tekst : "";
+  $("tekst").scrollTop = $("tekst").scrollHeight;
+  oppdaterOrd(); visLyd();
+}
+function tegnListe(){
+  const el = $("dokliste"); el.innerHTML = "";
+  if (!doker.length){ el.innerHTML = '<p style="color:var(--tekst2);font-size:.9rem;padding:8px">Ingen diktater ennå.</p>'; return; }
+  for (const d of [...doker].sort((a,b)=>b.endret-a.endret)){
+    const b = document.createElement("button");
+    b.className = "dok" + (d.id === aktivId ? " aktiv" : "");
+    const t = document.createElement("b"); t.textContent = d.tittel || "Uten tittel";
+    const s = document.createElement("small");
+    const ord = (d.tekst.match(/\S+/g) || []).length;
+    s.textContent = new Date(d.endret).toLocaleString("nb-NO",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + " · " + ord + " ord";
+    b.append(t, s);
+    b.addEventListener("click", () => { if (modus === "dikterer") settModus("pause"); aktivId = d.id; angreStabel = []; lagreDoker(true); visDok(); tegnListe(); lukkSkuff(); });
+    el.append(b);
+  }
+}
+$("tittel").addEventListener("input", e => { const d = aktiv() || nyttDok(); d.tittel = e.target.value; d.endret = Date.now(); lagreDoker(); tegnListe(); });
+$("tekst").addEventListener("input", e => { const d = aktiv() || nyttDok(); d.tekst = e.target.value; d.endret = Date.now(); oppdaterOrd(); lagreDoker(); });
+$("nyttdok").addEventListener("click", () => { if (modus === "dikterer") settModus("pause"); nyttDok(); lukkSkuff(); toast("Nytt diktat"); });
+
+/* ---------- Skrive inn tekst: mellomrom, store bokstaver, tegn ---------- */
+const slutterSetning = t => /(^|[.!?]\s*|\n\s*)$/.test(t);   // tom tekst, etter . ! ? eller ny linje
+const stor = w => w.charAt(0).toLocaleUpperCase("nb-NO") + w.slice(1);
+function leggTilOrd(w){
+  let t = hentTekst();
+  if (slutterSetning(t)) w = stor(w);
+  if (t && !/\s$/.test(t)) t += " ";
+  settTekst(t + w);
+}
+function leggTilTegn(p){
+  let t = hentTekst().replace(/[ \t]+$/,"");
+  if (!t) return;
+  t = t.replace(/[.,!?:;]+$/,"");   // bytt ut tegn som står der fra før
+  settTekst(t + p);
+}
+function autoPunktum(){
+  const t = hentTekst().replace(/[ \t]+$/,"");
+  if (t && /[\p{L}\p{N})"»]$/u.test(t)) settTekst(t + ".");
+}
+function nyttAvsnitt(){
+  if (inn.autopunkt) autoPunktum();
+  const t = hentTekst().replace(/\s+$/,"");
+  if (t) settTekst(t + "\n\n");
+}
+function nyLinje(){
+  const t = hentTekst().replace(/[ \t]+$/,"");
+  if (t) settTekst(t + "\n");
+}
+
+/* ---------- Slette og angre ---------- */
+let angreStabel = [];
+function huskForSletting(){ angreStabel.push(hentTekst()); if (angreStabel.length > 50) angreStabel.shift(); }
+function slettSisteSetning(){
+  const t = hentTekst().replace(/\s+$/,"");
+  if (!t) return toast("Ingenting å slette");
+  huskForSletting();
+  let i = t.length - 2;
+  for (; i >= 0; i--){
+    if (t[i] === "\n" || (/[.!?]/.test(t[i]) && /\s/.test(t[i+1]))) break;
+  }
+  settTekst(i < 0 ? "" : t.slice(0, i + 1));
+}
+function slettSisteAvsnitt(){
+  const t = hentTekst().replace(/\s+$/,"");
+  if (!t) return toast("Ingenting å slette");
+  huskForSletting();
+  const i = t.lastIndexOf("\n\n");
+  settTekst(i < 0 ? "" : t.slice(0, i + 2));
+}
+function slettSisteOrd(){
+  const t = hentTekst();
+  if (!t.trim()) return toast("Ingenting å slette");
+  huskForSletting();
+  settTekst(t.replace(/\s*\S+\s*$/, ""));
+}
+function angre(){
+  if (!angreStabel.length) return toast("Ingenting å angre");
+  settTekst(angreStabel.pop());
+}
+
+/* ---------- Kommandoer ---------- */
+// Hver kommando: navn som vises, ordene du kan si, og hva den gjør.
+const KOMMANDOER = [
+  { gruppe:"Styring" },
+  { id:"start",    vis:"start",         ord:["start","starte","begynn"],          hva:"Starter diktatet (virker også når appen bare står og venter)" },
+  { id:"pause",    vis:"pause",         ord:["pause"],                             hva:"Stopper å skrive, men lytter etter neste direktiv" },
+  { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              hva:"Fortsetter etter pause" },
+  { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper helt og lagrer" },
+  { gruppe:"Tegn" },
+  { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       hva:"Setter punktum ( . )" },
+  { id:"komma",    vis:"komma",         ord:["komma",","],                         hva:"Setter komma ( , )" },
+  { id:"sporsmal", vis:"spørsmålstegn", ord:["spørsmålstegn","?"],                 hva:"Setter spørsmålstegn ( ? )" },
+  { id:"utrop",    vis:"utropstegn",    ord:["utropstegn","!"],                    hva:"Setter utropstegn ( ! )" },
+  { id:"kolon",    vis:"kolon",         ord:["kolon",":"],                         hva:"Setter kolon ( : )" },
+  { id:"avsnitt",  vis:"nytt avsnitt",  ord:["nytt avsnitt","ny avsnitt","avsnitt"], hva:"Starter nytt avsnitt" },
+  { id:"linje",    vis:"ny linje",      ord:["ny linje","linjeskift"],             hva:"Hopper til ny linje" },
+  { gruppe:"Rette" },
+  { id:"slettavs", vis:"slett siste avsnitt", ord:["slett siste avsnitt","slett avsnitt"], hva:"Fjerner siste avsnitt. Si det igjen for å gå videre bakover" },
+  { id:"slettord", vis:"slett siste ord",     ord:["slett siste ord","slett ord"],         hva:"Fjerner siste ord" },
+  { id:"slettset", vis:"slett siste setning", ord:["slett siste setning","slett setning","slett siste"], hva:"Fjerner siste setning. Si det igjen for å gå videre bakover" },
+  { id:"angre",    vis:"angre",         ord:["angre","angra"],                     hva:"Henter tilbake det du sist slettet" },
+  { gruppe:"Annet" },
+  { id:"hjelp",    vis:"hjelp",         ord:["hjelp"],                             hva:"Viser denne listen" },
+];
+// Lag oppslagsliste, lengste fraser først (så «slett siste setning» vinner over «slett siste»)
+const FRASER = [];
+for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
+FRASER.sort((a,b) => b.ord.length - a.ord.length);
+
+const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
+const erTegn = w => /^[.,!?:;]$/.test(w);
+
+// Del opp i ord og tegn: "hei, du." -> ["hei", ",", "du", "."]
+const ordliste = tekst => tekst.match(/[^\s.,!?:;]+|[.,!?:;]/g) || [];
+
+// Finn kommando som starter på plass i (etter nøkkelordet). Gir {id, lengde} eller null.
+function finnKommando(ordene, i){
+  // hopp over tegn som talegjenkjenningen kan ha satt rett etter nøkkelordet ("Direktiv, punktum")
+  let j = i;
+  while (j < ordene.length && ordene[j] === "," ) j++;
+  for (const f of FRASER){
+    let ok = true;
+    for (let k = 0; k < f.ord.length; k++){
+      const w = ordene[j + k];
+      if (w === undefined || rens(w) !== f.ord[k]) { ok = false; break; }
+    }
+    if (ok) return { id:f.id, lengde:(j - i) + f.ord.length };
+  }
+  // «Direktiv.» alene (talegjenkjenningen kan ha gjort «punktum» om til tegn)
+  if (i < ordene.length && erTegn(ordene[i])){
+    const m = { ".":"punktum", ",":"komma", "?":"sporsmal", "!":"utrop", ":":"kolon" }[ordene[i]];
+    if (m) return { id:m, lengde:1 };
+  }
+  return null;
+}
+
+// Behandle en ferdig bit med tale
+function behandle(tekst){
+  if (testerNokkel && modus !== "dikterer") return;   // under test: bare vis hva som ble hørt
+  const ordene = ordliste(tekst);
+  const nok = rens(inn.nokkel.trim());
+  for (let i = 0; i < ordene.length; i++){
+    const w = ordene[i];
+    if (rens(w) === nok){
+      const k = finnKommando(ordene, i + 1);
+      if (k){ utfor(k.id); i += k.lengde; continue; }
+      // ikke en kjent kommando: skrives som vanlig tekst
+    }
+    if (modus !== "dikterer") continue;          // venter/pause: bare kommandoer teller
+    if (erTegn(w)) leggTilTegn(w); else leggTilOrd(w);
+  }
+}
+
+function utfor(id){
+  const navn = (KOMMANDOER.find(k => k.id === id) || {}).vis;
+  if (navigator.vibrate) navigator.vibrate(35);
+  // Disse virker uansett modus
+  if (id === "start" || id === "fortsett"){ if (modus !== "dikterer"){ settModus("dikterer"); toast(id === "start" ? "▶ Diktatet starter" : "▶ Fortsetter"); } return; }
+  if (id === "avslutt"){ avslutt("Avsluttet og lagret"); return; }
+  if (id === "hjelp"){ visKommandoer(); return; }
+  if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
+  if (modus !== "dikterer") return;              // tekstkommandoer bare mens du dikterer
+  switch (id){
+    case "punktum": leggTilTegn("."); break;
+    case "komma": leggTilTegn(","); break;
+    case "sporsmal": leggTilTegn("?"); break;
+    case "utrop": leggTilTegn("!"); break;
+    case "kolon": leggTilTegn(":"); break;
+    case "avsnitt": nyttAvsnitt(); break;
+    case "linje": nyLinje(); break;
+    case "slettset": slettSisteSetning(); break;
+    case "slettavs": slettSisteAvsnitt(); break;
+    case "slettord": slettSisteOrd(); break;
+    case "angre": angre(); break;
+  }
+  toast("✓ " + stor(navn));
+}
+
+/* ---------- Talegjenkjenning ---------- */
+// modus: "av" | "venter" (lytter bare etter «Direktiv start») | "dikterer" | "pause"
+let modus = "av";
+let gjen = null;          // aktiv gjenkjenning
+let skalLytte = false;
+let sistHort = 0;         // sist vi hørte noe (for tenkepause-grensen)
+let sistFerdig = 0;       // sist en setning ble ferdig (for auto-punktum)
+let ytringStart = 0;      // når neste ytring begynte
+let feilPaRad = 0;
+let behandlet, sisteFerdigRa;   // for å unngå dobbel tekst på Android
+let venterStart = 0;
+
+function lytt(){
+  skalLytte = true;
+  if (gjen || !SR) return;
+  const g = new SR();
+  g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
+  behandlet = new Set(); sisteFerdigRa = "";
+  g.onstart = () => { feilPaRad = 0; };
+  g.onspeechstart = () => { sistHort = Date.now(); };
+  g.onresult = e => {
+    const na = Date.now(); sistHort = na;
+    let foreløpig = "";
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
+      if (r.isFinal){
+        if (behandlet.has(i)) continue;
+        behandlet.add(i);
+        let t = r[0].transcript;
+        // Android gjentar av og til tidligere tekst i samme økt – ta bare med det nye
+        if (erAndroid && sisteFerdigRa && t.startsWith(sisteFerdigRa)){ const ny = t.slice(sisteFerdigRa.length); sisteFerdigRa = t; t = ny; }
+        else sisteFerdigRa = t;
+        if (!t.trim()) continue;
+        // Auto-punktum hvis det var en lang pause før denne ytringen
+        const start = ytringStart || na;
+        if (modus === "dikterer" && inn.autopunkt && sistFerdig && (start - sistFerdig) > inn.autopunkt * 1000){
+          const forste = rens(ordliste(t)[0] || "");
+          if (forste !== rens(inn.nokkel)) autoPunktum();
+        }
+        behandle(t);
+        sistFerdig = Date.now(); ytringStart = 0;
+        if (testerNokkel) testResultat(t);
+      } else {
+        if (!ytringStart) ytringStart = na;
+        foreløpig += r[0].transcript;
+      }
+    }
+    $("horertekst").textContent = foreløpig || "…";
+    if (testerNokkel && foreløpig) $("testboks").textContent = "Hører: " + foreløpig;
+  };
+  g.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    if (e.error === "not-allowed" || e.error === "service-not-allowed"){
+      skalLytte = false; settModus("av");
+      visBanner("Appen fikk ikke bruke mikrofonen. Trykk på hengelåsen ved adressefeltet og tillat mikrofon, og prøv igjen.");
+      return;
+    }
+    if (e.error === "network"){ feilPaRad++; $("horertekst").textContent = "Mangler nett – prøver igjen …"; return; }
+    feilPaRad++;
+  };
+  g.onend = () => {
+    gjen = null;
+    if (skalLytte){
+      const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150;
+      setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent);
+    }
+  };
+  gjen = g;
+  try { g.start(); } catch(e){ gjen = null; setTimeout(() => skalLytte && lytt(), 500); }
+}
+function stoppLytting(){
+  skalLytte = false;
+  if (gjen){ try { gjen.abort(); } catch(e){} gjen = null; }
+  $("horertekst").textContent = "…";
+}
+
+const MODUSTEKST = { av:"Klar", venter:"Venter på «start»", dikterer:"Dikterer", pause:"Pause" };
+function settModus(m){
+  const forrige = modus; modus = m;
+  $("status").className = "status " + m;
+  $("statustekst").textContent = m === "venter" ? "Venter på «" + inn.nokkel + " start»" : MODUSTEKST[m];
+  $("mik").className = m;
+  $("miketikett").textContent = { av:"Start", venter:"Start nå", dikterer:"Pause", pause:"Fortsett" }[m];
+  $("ferdig").disabled = (m === "av");
+  if (m === "av"){ stoppLytting(); slippSkjerm(); }
+  else {
+    if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); sistFerdig = 0; startLydopptak(); }
+    else stoppLydopptak();
+    if (m === "venter") venterStart = Date.now();
+    lytt(); holdSkjermVaken();
+  }
+  if (m === "av") stoppLydopptak();
+  oppdaterRing();
+}
+function avslutt(melding){
+  if (modus === "av") return;
+  if (inn.autopunkt && forrigeVarDiktat()) autoPunktum();
+  settModus("av");
+  lagreDoker(true);
+  toast(melding || "Avsluttet og lagret");
+}
+const forrigeVarDiktat = () => !!hentTekst().trim();
+
+$("mik").addEventListener("click", () => {
+  if (!SR) return visBanner(STOTTE_TEKST);
+  if (modus === "dikterer") { settModus("pause"); toast("⏸ Pause"); }
+  else settModus("dikterer");
+});
+$("ferdig").addEventListener("click", () => avslutt());
+
+/* ---------- Tenkepause-grense og ring rundt mikrofonen ---------- */
+const OMKRETS = 301.6;
+function oppdaterRing(){
+  const r = $("ringfyll");
+  if (modus === "dikterer" && inn.pause){
+    const stille = (Date.now() - sistHort) / 1000;
+    const andel = Math.min(1, stille / inn.pause);
+    r.style.strokeDashoffset = OMKRETS * (1 - andel);
+    r.style.stroke = andel > .75 ? "var(--rod)" : "var(--gul)";
+    $("stille").textContent = stille >= 3 ? "Stille i " + tidTekst(stille) + " av " + tidTekst(inn.pause) + " før den avslutter" : "";
+  } else {
+    r.style.strokeDashoffset = OMKRETS;
+    $("stille").textContent = modus === "pause" ? "Pause. Si «" + inn.nokkel + " fortsett» eller trykk på knappen." :
+                              modus === "venter" ? "Si «" + inn.nokkel + " start» for å begynne." : "";
+  }
+}
+const tidTekst = s => s < 60 ? Math.round(s) + " s" : (Math.floor(s/60) + " min" + (Math.round(s%60) ? " " + Math.round(s%60) + " s" : ""));
+setInterval(() => {
+  if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){
+    avslutt("Avsluttet etter " + tidTekst(inn.pause) + " stillhet – lagret");
+  }
+  if (modus === "venter" && Date.now() - venterStart > 15 * 60 * 1000){ settModus("av"); toast("Sluttet å vente etter 15 minutter"); }
+  oppdaterRing();
+}, 500);
+
+/* ---------- Holde skjermen våken ---------- */
+let skjermLas = null;
+async function holdSkjermVaken(){
+  if (!inn.vaken || skjermLas || !("wakeLock" in navigator)) return;
+  try { skjermLas = await navigator.wakeLock.request("screen"); skjermLas.addEventListener("release", () => skjermLas = null); } catch(e){}
+}
+function slippSkjerm(){ if (skjermLas){ skjermLas.release(); skjermLas = null; } }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && modus !== "av"){ holdSkjermVaken(); if (!gjen) lytt(); }
+  if (document.visibilityState === "hidden") lagreDoker(true);
+});
+
+/* ---------- Lydopptak (prøveordning, av som standard) ---------- */
+let opptaker = null, lydbiter = [];
+const DB = new Promise((ok, feil) => {
+  const r = indexedDB.open("diktafon", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("lyd", { keyPath:"id" });
+  r.onsuccess = () => ok(r.result); r.onerror = () => feil(r.error);
+});
+async function dbAlle(){ const db = await DB; return new Promise(ok => { const q = db.transaction("lyd").objectStore("lyd").getAll(); q.onsuccess = () => ok(q.result); }); }
+async function dbLegg(o){ const db = await DB; return new Promise(ok => { const t = db.transaction("lyd","readwrite"); t.objectStore("lyd").put(o); t.oncomplete = ok; }); }
+async function dbSlett(id){ const db = await DB; return new Promise(ok => { const t = db.transaction("lyd","readwrite"); t.objectStore("lyd").delete(id); t.oncomplete = ok; }); }
+
+async function startLydopptak(){
+  if (!inn.lyd || opptaker || !window.MediaRecorder) return;
+  try {
+    const strom = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const docId = aktivId;
+    opptaker = new MediaRecorder(strom); lydbiter = [];
+    opptaker.ondataavailable = e => e.data.size && lydbiter.push(e.data);
+    opptaker.onstop = async () => {
+      strom.getTracks().forEach(t => t.stop());
+      if (lydbiter.length){
+        const blob = new Blob(lydbiter, { type: opptaker.mimeType || "audio/webm" });
+        await dbLegg({ id:"l" + Date.now(), dok:docId, tid:Date.now(), blob });
+        visLyd();
+      }
+      opptaker = null;
+    };
+    opptaker.start(5000);
+  } catch(e){ toast("Lydopptak virket ikke samtidig på denne telefonen"); }
+}
+function stoppLydopptak(){ if (opptaker && opptaker.state !== "inactive") opptaker.stop(); }
+async function visLyd(){
+  const el = $("lydliste"); el.innerHTML = "";
+  if (!aktivId) return;
+  const alle = (await dbAlle()).filter(l => l.dok === aktivId).sort((a,b)=>a.tid-b.tid);
+  for (const l of alle){
+    const rad = document.createElement("div"); rad.className = "lyd";
+    const t = document.createElement("span"); t.textContent = "🎙 " + new Date(l.tid).toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
+    const a = document.createElement("audio"); a.controls = true; a.src = URL.createObjectURL(l.blob);
+    const d = document.createElement("button"); d.className = "radknapp"; d.textContent = "Del";
+    d.addEventListener("click", () => delFil(new File([l.blob], filnavn() + "-lyd." + (l.blob.type.includes("mp4") ? "m4a" : "webm"), { type:l.blob.type })));
+    const s = document.createElement("button"); s.className = "radknapp"; s.style.background = "var(--rod)"; s.textContent = "Slett";
+    s.addEventListener("click", async () => { if (s.dataset.sikker){ await dbSlett(l.id); visLyd(); } else { s.dataset.sikker = 1; s.textContent = "Sikker?"; setTimeout(() => { s.textContent = "Slett"; delete s.dataset.sikker; }, 3000); } });
+    rad.append(t, a, d, s); el.append(rad);
+  }
+}
+
+/* ---------- Lagre og dele ---------- */
+const filnavn = () => ((aktiv() && aktiv().tittel) || "Diktat").replace(/[\\/:*?"<>|]+/g, "").trim() || "Diktat";
+async function delFil(fil){
+  if (navigator.canShare && navigator.canShare({ files:[fil] })){
+    try { await navigator.share({ files:[fil], title:fil.name }); return; } catch(e){ if (e.name === "AbortError") return; }
+  }
+  lastNed(fil);
+}
+function lastNed(fil){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(fil); a.download = fil.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Lastet ned " + fil.name);
+}
+const tekstFil = () => new File([((aktiv() && aktiv().tittel) ? aktiv().tittel + "\n\n" : "") + hentTekst()], filnavn() + ".txt", { type:"text/plain" });
+const wordFil  = () => new File([lagDocx((aktiv() && aktiv().tittel) || "", hentTekst())], filnavn() + ".docx",
+                                { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+
+function visDeling(){
+  if (!hentTekst().trim()) return toast("Det er ingen tekst å lagre ennå");
+  if (modus === "dikterer") settModus("pause");
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Lagre / del</h2>
+    <p class="inn">Velg OneDrive, Google Disk eller noe annet i menyen som kommer opp. Teksten ligger også trygt lagret her i appen.</p>
+    <button class="knapp hoved" id="delword">${IKON.word}<span>Del som Word-fil<small>Best for OneDrive og Word. Google Disk kan også åpne den.</small></span></button>
+    <button class="knapp" id="deltxt">${IKON.tekst}<span>Del som tekstfil<small>Enkel tekst, åpnes overalt</small></span></button>
+    <button class="knapp" id="kopier">${IKON.kopi}<span>Kopier teksten<small>Lim inn i Google Dokumenter, Word, e-post …</small></span></button>
+    <button class="knapp" id="lnword">${IKON.ned}<span>Last ned Word-fil</span></button>
+    <button class="knapp" id="lntxt">${IKON.ned}<span>Last ned tekstfil</span></button>`);
+  $("delword").onclick = () => delFil(wordFil());
+  $("deltxt").onclick  = () => delFil(tekstFil());
+  $("lnword").onclick  = () => lastNed(wordFil());
+  $("lntxt").onclick   = () => lastNed(tekstFil());
+  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(hentTekst()); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
+}
+$("delknapp").addEventListener("click", visDeling);
+
+/* ---------- Lag Word-fil (.docx) uten eksterne biblioteker ---------- */
+function xmlEsc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function lagDocx(tittel, tekst){
+  const avsnitt = tekst.replace(/\r/g,"").split(/\n{2,}/);
+  const run = s => s.split("\n").map((l,i) => (i ? "<w:br/>" : "") + `<w:t xml:space="preserve">${xmlEsc(l)}</w:t>`).join("");
+  let kropp = "";
+  if (tittel) kropp += `<w:p><w:pPr><w:spacing w:after="240"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t xml:space="preserve">${xmlEsc(tittel)}</w:t></w:r></w:p>`;
+  for (const a of avsnitt) kropp += `<w:p><w:pPr><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/></w:rPr>${run(a)}</w:r></w:p>`;
+  const filer = {
+    "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+    "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+    "word/document.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${kropp}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`
+  };
+  return lagZip(filer);
+}
+// Enkel ZIP (uten komprimering) – nok for en Word-fil
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function lagZip(filer){
+  const enc = new TextEncoder(), deler = [], sentral = []; let pos = 0;
+  const d = new Date(), tid = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+        dato = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const [navn, innhold] of Object.entries(filer)){
+    const n = enc.encode(navn), data = enc.encode(innhold), c = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,tid,true); h.setUint16(12,dato,true); h.setUint32(14,c,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true);
+    h.setUint16(26,n.length,true); h.setUint16(28,0,true);
+    deler.push(h.buffer, n, data);
+    const s = new DataView(new ArrayBuffer(46));
+    s.setUint32(0,0x02014b50,true); s.setUint16(4,20,true); s.setUint16(6,20,true); s.setUint16(8,0x0800,true); s.setUint16(10,0,true);
+    s.setUint16(12,tid,true); s.setUint16(14,dato,true); s.setUint32(16,c,true); s.setUint32(20,data.length,true); s.setUint32(24,data.length,true);
+    s.setUint16(28,n.length,true); s.setUint32(42,pos,true);
+    sentral.push(s.buffer, n);
+    pos += 30 + n.length + data.length;
+  }
+  const sLen = sentral.reduce((a,b) => a + b.byteLength, 0);
+  const slutt = new DataView(new ArrayBuffer(22));
+  const antall = Object.keys(filer).length;
+  slutt.setUint32(0,0x06054b50,true); slutt.setUint16(8,antall,true); slutt.setUint16(10,antall,true);
+  slutt.setUint32(12,sLen,true); slutt.setUint32(16,pos,true);
+  return new Blob([...deler, ...sentral, slutt.buffer]);
+}
+
+/* ---------- Paneler ---------- */
+const IKON = {
+  word:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l1.5 5 1.5-4 1.5 4 1.5-5"/></svg>',
+  tekst:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+  kopi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  ned:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>'
+};
+function aapnePanel(html){ $("panel").innerHTML = html; $("panelbg").classList.remove("skjult"); $("panel").querySelectorAll("[data-lukk]").forEach(b => b.onclick = lukkPanel); }
+function lukkPanel(){ $("panelbg").classList.add("skjult"); if (testerNokkel) stoppTest(); }
+$("panelbg").addEventListener("click", e => { if (e.target === $("panelbg")) lukkPanel(); });
+
+function visKommandoer(){
+  const n = inn.nokkel;
+  let rader = "";
+  for (const k of KOMMANDOER){
+    if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${k.gruppe}</td></tr>`; continue; }
+    rader += `<tr><td><span class="nok">${xmlEsc(n)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
+  }
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Kommandoer</h2>
+    <p class="inn">Si alltid <b>«${xmlEsc(n)}»</b> først, så kommandoen. Eksempel: «… og det var det, ${xmlEsc(n)} punktum, ${xmlEsc(n)} nytt avsnitt, neste sak er …».
+    Sier du «${xmlEsc(n)}» og noe som ikke står her, skrives det som vanlig tekst. Store bokstaver etter punktum ordner appen selv.</p>
+    <table class="kom">${rader}</table>`);
+}
+$("hjelpknapp").addEventListener("click", visKommandoer);
+
+function visInnstillinger(){
+  const valg = (liste, verdi) => liste.map(([v,t]) => `<option value="${v}" ${+v === +verdi ? "selected" : ""}>${t}</option>`).join("");
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Innstillinger</h2>
+    <div class="felt">
+      <label for="i-nok">Nøkkelord for kommandoer</label>
+      <input type="text" id="i-nok" value="${xmlEsc(inn.nokkel)}">
+      <small>Ett ord du sjelden sier ellers. Test at appen hører det riktig:</small>
+      <button class="radknapp" id="testknapp" style="margin-top:8px">🎙 Test nøkkelordet</button>
+      <div class="testboks" id="testboks">Trykk «Test», og si nøkkelordet noen ganger.</div>
+    </div>
+    <div class="felt">
+      <label for="i-pause">Tenkepause før den avslutter</label>
+      <select id="i-pause">${valg([[15,"15 sekunder"],[30,"30 sekunder"],[60,"1 minutt"],[120,"2 minutter"],[300,"5 minutter"],[600,"10 minutter"],[0,"Aldri – bare når jeg sier avslutt"]], inn.pause)}</select>
+      <small>Er det stille lenger enn dette, avslutter og lagrer den av seg selv.</small>
+    </div>
+    <div class="felt">
+      <label for="i-auto">Automatisk punktum ved pause</label>
+      <select id="i-auto">${valg([[0,"Av"],[3,"Etter 3 sekunder"],[5,"Etter 5 sekunder"],[8,"Etter 8 sekunder"]], inn.autopunkt)}</select>
+      <small>Setter punktum hvis du glemte det og tok en pause. Slå av hvis det blir feil.</small>
+    </div>
+    <div class="felt bryter"><label for="i-start">Lytt etter «${xmlEsc(inn.nokkel)} start» når appen åpnes</label><input type="checkbox" id="i-start" ${inn.lyttVedStart ? "checked" : ""}></div>
+    <div class="felt bryter"><label for="i-vaken">Hold skjermen på mens appen lytter</label><input type="checkbox" id="i-vaken" ${inn.vaken ? "checked" : ""}></div>
+    <div class="felt bryter"><label for="i-lyd">Ta opp lyd også (prøveordning)<small>Virker bare hvis telefonen lar to bruke mikrofonen samtidig.</small></label><input type="checkbox" id="i-lyd" ${inn.lyd ? "checked" : ""}></div>
+    <div class="felt">
+      <label for="i-skrift">Tekststørrelse</label>
+      <select id="i-skrift">${valg([[0.95,"Liten"],[1.08,"Normal"],[1.25,"Stor"],[1.45,"Ekstra stor"]], inn.skrift)}</select>
+    </div>
+    <div class="felt"><button class="knapp" id="slettdok" style="color:var(--rod)">🗑 Slett dette diktatet</button></div>`);
+  $("i-nok").oninput = e => { inn.nokkel = e.target.value.trim().split(/\s+/)[0] || STD.nokkel; lagreInn(); if (modus === "venter") settModus("venter"); };
+  $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
+  $("i-auto").onchange = e => { inn.autopunkt = +e.target.value; lagreInn(); };
+  $("i-start").onchange = e => { inn.lyttVedStart = e.target.checked; lagreInn(); };
+  $("i-vaken").onchange = e => { inn.vaken = e.target.checked; lagreInn(); inn.vaken && modus !== "av" ? holdSkjermVaken() : slippSkjerm(); };
+  $("i-lyd").onchange = e => { inn.lyd = e.target.checked; lagreInn(); };
+  $("i-skrift").onchange = e => { inn.skrift = +e.target.value; lagreInn(); document.documentElement.style.setProperty("--skrift", inn.skrift + "rem"); };
+  $("testknapp").onclick = () => testerNokkel ? stoppTest() : startTest();
+  const sd = $("slettdok");
+  sd.onclick = async () => {
+    if (!aktiv()) return;
+    if (!sd.dataset.sikker){ sd.dataset.sikker = 1; sd.textContent = "Trykk igjen for å slette for godt"; setTimeout(() => { sd.textContent = "🗑 Slett dette diktatet"; delete sd.dataset.sikker; }, 3500); return; }
+    if (modus !== "av") settModus("av");
+    for (const l of (await dbAlle()).filter(l => l.dok === aktivId)) await dbSlett(l.id);
+    doker = doker.filter(d => d.id !== aktivId); aktivId = doker[0] ? doker[0].id : null;
+    lagreDoker(true); visDok(); tegnListe(); lukkPanel(); toast("Diktatet er slettet");
+  };
+}
+$("innstknapp").addEventListener("click", visInnstillinger);
+
+/* Test av nøkkelordet */
+let testerNokkel = false, modusForTest = "av", testTreff = 0;
+function startTest(){
+  if (!SR) return;
+  modusForTest = modus; if (modus === "dikterer") settModus("pause");
+  testerNokkel = true; testTreff = 0;
+  $("testknapp").textContent = "⏹ Stopp test";
+  $("testboks").textContent = "Lytter … si «" + inn.nokkel + "»";
+  if (modus === "av"){ lytt(); }
+}
+function testResultat(t){
+  const funnet = ordliste(t).some(w => rens(w) === rens(inn.nokkel));
+  if (funnet) testTreff++;
+  $("testboks").innerHTML = "";
+  const a = document.createElement("div"); a.textContent = "Appen hørte: «" + t.trim() + "»";
+  const b = document.createElement("div"); b.style.fontWeight = "600"; b.style.marginTop = "4px";
+  b.textContent = funnet ? "✅ Nøkkelordet ble gjenkjent (" + testTreff + " ganger)" : "❌ Ikke gjenkjent. Prøv igjen, eller velg et annet ord.";
+  b.className = funnet ? "" : "rod";
+  $("testboks").append(a, b);
+}
+function stoppTest(){
+  testerNokkel = false;
+  if ($("testknapp")) $("testknapp").textContent = "🎙 Test nøkkelordet";
+  if (modus === "av") stoppLytting();
+}
+
+/* ---------- Dokumentskuff på mobil ---------- */
+function lukkSkuff(){ $("sidepanel").classList.remove("apen"); $("skjerm").classList.add("skjult"); }
+$("dokknapp").addEventListener("click", () => { $("sidepanel").classList.add("apen"); $("skjerm").classList.remove("skjult"); });
+$("skjerm").addEventListener("click", lukkSkuff);
+
+/* ---------- Små hjelpere ---------- */
+let toastTimer;
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("vis"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("vis"), 2200); }
+function visBanner(t){ const b = $("banner"); b.textContent = t; b.classList.remove("skjult"); }
+const STOTTE_TEKST = "Denne nettleseren kan ikke gjøre tale om til tekst. Åpne appen i Chrome eller Edge.";
+
+/* ---------- Oppstart ---------- */
+if (!aktiv()) aktivId = doker[0] ? doker[0].id : null;
+visDok(); tegnListe(); settModus("av");
+if (!SR) visBanner(STOTTE_TEKST);
+else if (inn.lyttVedStart){
+  // Prøv å lytte etter «Direktiv start» med en gang. Krever at mikrofonen er tillatt fra før.
+  if (navigator.permissions){
+    navigator.permissions.query({ name:"microphone" }).then(p => { if (p.state === "granted") settModus("venter"); }).catch(() => {});
+  }
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.addEventListener("pagehide", () => lagreDoker(true));
+</script>
+</body>
+</html>

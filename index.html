@@ -87,6 +87,17 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 #mik.pause{background:linear-gradient(145deg,#ffc04a,#d9870b);box-shadow:0 10px 25px rgba(242,165,22,.45)}
 #mik.venter{background:linear-gradient(145deg,#2fd193,#0f8a5c);box-shadow:0 10px 25px rgba(24,164,107,.45);animation:puls 2.6s infinite}
 @keyframes puls{0%{box-shadow:0 0 0 0 rgba(255,93,114,.55),0 10px 25px rgba(0,0,0,.2)}70%{box-shadow:0 0 0 18px rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}100%{box-shadow:0 0 0 0 rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}}
+.typevalg{display:flex;background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:3px;gap:2px;flex:none}
+.typevalg button{border:0;background:none;border-radius:9px;padding:5px 10px;font-size:.85rem;color:var(--tekst2);font-weight:600}
+.typevalg button.valgt{background:var(--bla);color:#fff}
+#liste{flex:1;overflow:auto;padding:12px 14px;font-size:var(--skrift,1.08rem)}
+.punkt{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--linje)}
+.punkt input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--gronn)}
+.punkt input[type=text]{flex:1;min-width:0;border:0;background:transparent;color:var(--tekst);font:inherit;padding:4px 2px;outline:none}
+.punkt.ferdig input[type=text]{text-decoration:line-through;color:var(--tekst2)}
+.punkt .fjern{border:0;background:none;color:var(--tekst2);font-size:1.3rem;padding:0 6px;line-height:1}
+.punkt.ny input[type=text]::placeholder{color:var(--tekst2)}
+.punkt.ny .pluss{width:24px;text-align:center;color:var(--tekst2);font-size:1.3rem;flex:none}
 .stripe{display:flex;align-items:center;gap:8px;background:#111a33;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);animation:inn .2s}
 .stripe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stripe button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:.85rem;white-space:nowrap}
@@ -169,9 +180,11 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
     <div class="tittelrad">
       <input id="tittel" aria-label="Tittel" placeholder="Tittel">
       <span class="ord" id="ord">0 ord</span>
+      <div class="typevalg" role="group" aria-label="Type"><button id="typeTekst">📝 Tekst</button><button id="typeListe">☑ Liste</button></div>
     </div>
     <div class="ark">
       <textarea id="tekst" placeholder="Trykk på mikrofonen, eller si «Direktiv start», og begynn å snakke. Teksten kommer her, og du kan rette i den med tastaturet når du vil."></textarea>
+      <div id="liste" class="skjult"></div>
       <div id="horer"><span class="etikett">Hører</span><span id="horertekst">…</span></div>
       <div id="lydliste"></div>
     </div>
@@ -241,7 +254,8 @@ function lagreDoker(straks){
 const navnFraDato = d => "Diktat " + d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"}) + " kl. " + d.toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
 function nyttDok(){
   const n = new Date();
-  const d = { id: "d" + n.getTime(), tittel: navnFraDato(n), tekst: "", opprettet: n.getTime(), endret: n.getTime() };
+  const type = inn.nyType === "liste" ? "liste" : "tekst";
+  const d = { id: "d" + n.getTime(), type, tittel: (type === "liste" ? "Liste " : "") + navnFraDato(n).replace(/^Diktat /, type === "liste" ? "" : "Diktat "), tekst: "", ferdig: [], opprettet: n.getTime(), endret: n.getTime() };
   doker.unshift(d); aktivId = d.id; angreStabel = [];
   lagreDoker(true); visDok(); tegnListe();
   return d;
@@ -257,6 +271,7 @@ function settTekst(t){
     ta.value = t;
     if (nederst || document.activeElement !== ta) ta.scrollTop = ta.scrollHeight;
   }
+  if (erListe()) tegnPunkter();
   oppdaterOrd(); lagreDoker(); tegnListe();
 }
 function oppdaterKnapper(){
@@ -266,6 +281,7 @@ function oppdaterKnapper(){
 }
 function oppdaterOrd(){
   if (typeof modus !== "undefined") oppdaterKnapper();
+  if (erListe()){ const p = punkter().length; $("ord").textContent = p + (p === 1 ? " punkt" : " punkter"); return; }
   const n = (hentTekst().match(/\S+/g) || []).length;
   $("ord").textContent = n + (n === 1 ? " ord" : " ord");
 }
@@ -274,7 +290,78 @@ function visDok(){
   $("tittel").value = d ? d.tittel : "";
   $("tekst").value = d ? d.tekst : "";
   $("tekst").scrollTop = $("tekst").scrollHeight;
+  visType();
   oppdaterOrd(); visLyd();
+}
+
+/* ---------- Liste-modus ---------- */
+const erListe = (d = aktiv()) => d ? d.type === "liste" : inn.nyType === "liste";
+const punkter = (d = aktiv()) => d ? d.tekst.split("\n").map(l => l.trim()).filter(Boolean) : [];
+function visType(){
+  const liste = erListe();
+  $("typeTekst").classList.toggle("valgt", !liste);
+  $("typeListe").classList.toggle("valgt", liste);
+  $("tekst").classList.toggle("skjult", liste);
+  $("liste").classList.toggle("skjult", !liste);
+  if (liste) tegnPunkter();
+}
+function velgType(type){
+  const d = aktiv();
+  if (d){
+    d.type = type; d.endret = Date.now();
+    if (type === "liste"){
+      // gjør tekst om til punkter: én linje per punkt, uten tomme linjer
+      d.tekst = d.tekst.split("\n").map(l => l.trim()).filter(Boolean).join("\n");
+      if (d.tekst) d.tekst += "\n";
+      if (!d.ferdig) d.ferdig = [];
+    }
+    lagreDoker(true); tegnListe();
+  } else { inn.nyType = type; lagreInn(); }
+  visType(); oppdaterOrd();
+}
+$("typeTekst").addEventListener("click", () => velgType("tekst"));
+$("typeListe").addEventListener("click", () => velgType("liste"));
+function tegnPunkter(){
+  const el = $("liste"), d = aktiv();
+  const fokus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+  el.innerHTML = "";
+  const liste = punkter();
+  const ferdig = new Set((d && d.ferdig) || []);
+  liste.forEach((p, i) => {
+    const rad = document.createElement("div"); rad.className = "punkt" + (ferdig.has(p) ? " ferdig" : "");
+    const k = document.createElement("input"); k.type = "checkbox"; k.checked = ferdig.has(p);
+    k.addEventListener("change", () => {
+      const f = new Set(d.ferdig || []); k.checked ? f.add(p) : f.delete(p); d.ferdig = [...f];
+      d.endret = Date.now(); lagreDoker(); tegnPunkter();
+    });
+    const t = document.createElement("input"); t.type = "text"; t.value = p; t.dataset.i = i;
+    t.addEventListener("change", () => {
+      const l = punkter(); const gammel = l[i]; l[i] = t.value.trim();
+      d.ferdig = (d.ferdig || []).map(x => x === gammel ? l[i] : x);
+      d.tekst = l.filter(Boolean).join("\n") + "\n"; d.endret = Date.now(); lagreDoker(); tegnPunkter(); oppdaterOrd();
+    });
+    const x = document.createElement("button"); x.className = "fjern"; x.textContent = "×"; x.setAttribute("aria-label", "Fjern");
+    x.addEventListener("click", () => { const l = punkter(); l.splice(i, 1); d.tekst = l.length ? l.join("\n") + "\n" : ""; d.endret = Date.now(); lagreDoker(); tegnPunkter(); oppdaterOrd(); tegnListe(); });
+    rad.append(k, t, x); el.append(rad);
+  });
+  // felt for å skrive inn et nytt punkt
+  const ny = document.createElement("div"); ny.className = "punkt ny";
+  const pl = document.createElement("span"); pl.className = "pluss"; pl.textContent = "+";
+  const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = liste.length ? "Legg til" : "Si eller skriv det første punktet"; inp.dataset.i = "ny";
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter" && inp.value.trim()){
+      const t = hentTekst(); settTekst((t && !t.endsWith("\n") ? t + "\n" : t) + stor(inp.value.trim()) + "\n");
+      setTimeout(() => { const n = $("liste").querySelector('[data-i="ny"]'); n && n.focus(); }, 0);
+    }
+  });
+  ny.append(pl, inp); el.append(ny);
+  if (fokus === "ny") inp.focus();
+  el.scrollTop = el.scrollHeight;
+}
+// Ny ting i listen (ved pause, «sett komma», «sett punktum», «sett ny linje» …)
+function nyttPunkt(){
+  const t = hentTekst().replace(/[ \t.,]+$/, "");
+  if (t && !t.endsWith("\n")) settTekst(t + "\n");
 }
 function tegnListe(){
   const el = $("dokliste"); el.innerHTML = "";
@@ -282,7 +369,7 @@ function tegnListe(){
   for (const d of [...doker].filter(d => d.tekst.trim() || d.id === aktivId).sort((a,b)=>b.endret-a.endret)){
     const b = document.createElement("button");
     b.className = "dok" + (d.id === aktivId ? " aktiv" : "");
-    const t = document.createElement("b"); t.textContent = d.tittel || "Uten tittel";
+    const t = document.createElement("b"); t.textContent = (d.type === "liste" ? "☑ " : "") + (d.tittel || "Uten tittel");
     const s = document.createElement("small");
     const ord = (d.tekst.match(/\S+/g) || []).length;
     s.textContent = new Date(d.endret).toLocaleString("nb-NO",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + " · " + ord + " ord";
@@ -313,6 +400,7 @@ function leggTilTegn(p){
   settTekst(t + p);
 }
 function autoPunktum(){
+  if (erListe()) return;
   const t = hentTekst().replace(/[ \t]+$/,"");
   if (t && /[\p{L}\p{N})"»]$/u.test(t)) settTekst(t + ".");
 }
@@ -329,6 +417,12 @@ function nyLinje(){
 /* ---------- Slette og angre ---------- */
 let angreStabel = [];
 function huskForSletting(){ angreStabel.push(hentTekst()); if (angreStabel.length > 50) angreStabel.shift(); }
+function slettSistePunkt(){
+  const l = punkter();
+  if (!l.length) return toast("Ingenting å slette");
+  huskForSletting(); l.pop();
+  settTekst(l.length ? l.join("\n") + "\n" : "");
+}
 function slettSisteSetning(){
   const t = hentTekst().replace(/\s+$/,"");
   if (!t) return toast("Ingenting å slette");
@@ -430,6 +524,7 @@ function behandle(tekst){
   const ordene = ordliste(tekst);
   const nok = rens(inn.nokkel.trim());
   let forste = true;
+  if (erListe() && modus === "dikterer") nyttPunkt();
   for (let i = 0; i < ordene.length; i++){
     const w = ordene[i];
     if (rens(w) === nok){
@@ -461,17 +556,17 @@ function utfor(id){
   if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
   if (modus !== "dikterer") return;              // tekstkommandoer bare mens du dikterer
   switch (id){
-    case "punktum": leggTilTegn("."); break;
-    case "komma": leggTilTegn(","); break;
+    case "punktum": erListe() ? nyttPunkt() : leggTilTegn("."); break;
+    case "komma": erListe() ? nyttPunkt() : leggTilTegn(","); break;
     case "sporsmal": leggTilTegn("?"); break;
     case "utrop": leggTilTegn("!"); break;
     case "kolon": leggTilTegn(":"); break;
-    case "avsnitt": nyttAvsnitt(); break;
-    case "linje": nyLinje(); break;
+    case "avsnitt": erListe() ? nyttPunkt() : nyttAvsnitt(); break;
+    case "linje": erListe() ? nyttPunkt() : nyLinje(); break;
     case "anfor": parTegn("«", "»"); break;
     case "parentes": parTegn("(", ")"); break;
-    case "slettset": slettSisteSetning(); break;
-    case "slettavs": slettSisteAvsnitt(); break;
+    case "slettset": erListe() ? slettSistePunkt() : slettSisteSetning(); break;
+    case "slettavs": erListe() ? slettSistePunkt() : slettSisteAvsnitt(); break;
     case "slettord": slettSisteOrd(); break;
     case "angre": angre(); break;
   }
@@ -731,8 +826,14 @@ function lastNed(fil){
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast("Lastet ned " + fil.name);
 }
-const tekstFil = d => new File([(d.tittel ? d.tittel + "\n\n" : "") + d.tekst], filnavn(d) + ".txt", { type:"text/plain" });
-const wordFil  = d => new File([lagDocx(d.tittel || "", d.tekst)], filnavn(d) + ".docx",
+// Tekst for eksport. Lister får ☐ / ☑ foran hvert punkt.
+function eksportTekst(d){
+  if (d.type !== "liste") return d.tekst;
+  const f = new Set(d.ferdig || []);
+  return punkter(d).map(p => (f.has(p) ? "☑ " : "☐ ") + p).join("\n");
+}
+const tekstFil = d => new File([(d.tittel ? d.tittel + "\n\n" : "") + eksportTekst(d)], filnavn(d) + ".txt", { type:"text/plain" });
+const wordFil  = d => new File([lagDocx(d.tittel || "", eksportTekst(d))], filnavn(d) + ".docx",
                                 { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 
 function visDeling(d){
@@ -743,16 +844,24 @@ function visDeling(d){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Lagre / del</h2>
     <p class="inn">Velg OneDrive, Google Disk eller noe annet i menyen som kommer opp. Teksten ligger også trygt lagret her i appen.</p>
-    <button class="knapp hoved" id="delword">${IKON.word}<span>Del som Word-fil<small>Best for OneDrive og Word. Google Disk kan også åpne den.</small></span></button>
+    ${d.type === "liste" ? `<button class="knapp hoved" id="delkeep">${IKON.keep}<span>Send til Google Keep<small>Velg Keep i menyen. I Keep: trykk ⋮ eller + og «Vis avkrysningsbokser».</small></span></button>` : ""}
+    <button class="knapp ${d.type === "liste" ? "" : "hoved"}" id="delword">${IKON.word}<span>Del som Word-fil<small>Best for OneDrive og Word. Google Disk kan også åpne den.</small></span></button>
     <button class="knapp" id="deltxt">${IKON.tekst}<span>Del som tekstfil<small>Enkel tekst, åpnes overalt</small></span></button>
     <button class="knapp" id="kopier">${IKON.kopi}<span>Kopier teksten<small>Lim inn i Google Dokumenter, Word, e-post …</small></span></button>
     <button class="knapp" id="lnword">${IKON.ned}<span>Last ned Word-fil</span></button>
     <button class="knapp" id="lntxt">${IKON.ned}<span>Last ned tekstfil</span></button>`);
+  if ($("delkeep")) $("delkeep").onclick = async () => {
+    const f = new Set(d.ferdig || []);
+    const tekst = punkter(d).filter(p => !f.has(p)).join("\n");
+    if (!tekst) return toast("Alt er krysset av – ingenting å sende");
+    if (navigator.share){ try { await navigator.share({ title: d.tittel || "Liste", text: tekst }); return; } catch(e){ if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(tekst); toast("Listen er kopiert – lim den inn i Keep"); } catch(e){ toast("Klarte ikke å dele"); }
+  };
   $("delword").onclick = () => delFil(wordFil(d));
   $("deltxt").onclick  = () => delFil(tekstFil(d));
   $("lnword").onclick  = () => lastNed(wordFil(d));
   $("lntxt").onclick   = () => lastNed(tekstFil(d));
-  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(d.tekst); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
+  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(eksportTekst(d)); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
 }
 $("delknapp").addEventListener("click", () => visDeling());
 
@@ -802,6 +911,7 @@ function lagZip(filer){
 
 /* ---------- Paneler ---------- */
 const IKON = {
+  keep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
   word:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l1.5 5 1.5-4 1.5 4 1.5-5"/></svg>',
   tekst:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
   kopi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
@@ -824,7 +934,8 @@ function visKommandoer(){
     <h2>Kommandoer</h2>
     <p class="inn">${inn.tegnord ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(inn.tegnord)}» først, f.eks. «… og så videre, ${xmlEsc(inn.tegnord.toLowerCase())} komma, men …». «${xmlEsc(inn.tegnord)} inn» virker også. ` : ""}
     <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} slett siste setning».${inn.tegnord ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
-    Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.</p>
+    Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.<br>
+    <b>I en liste</b> (☑ Liste øverst) blir hver pause, «sett komma» og «sett punktum» et nytt punkt, og «${xmlEsc(n)} slett siste» fjerner siste punkt.</p>
     <table class="kom">${rader}</table>`);
 }
 $("hjelpknapp").addEventListener("click", visKommandoer);

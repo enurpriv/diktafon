@@ -944,7 +944,7 @@ function visDeling(d){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Lagre / del</h2>
     <p class="inn">Velg OneDrive, Google Disk eller noe annet i menyen som kommer opp. Teksten ligger også trygt lagret her i appen.</p>
-    ${d.type === "liste" ? `<button class="knapp hoved" id="delkeep">${IKON.keep}<span>Send til Google Keep<small>Velg Keep i menyen. I Keep: trykk ⋮ eller + og «Vis avkrysningsbokser».</small></span></button>` : ""}
+    ${d.type === "liste" ? `<button class="knapp hoved" id="delkeep">${IKON.keep}<span>Send til Google Keep<small>Velg Keep i menyen. I Keep: trykk ⊞ nederst til venstre og velg «Avmerkingsbokser».</small></span></button>` : ""}
     <button class="knapp ${d.type === "liste" ? "" : "hoved"}" id="delword">${IKON.word}<span>Del som Word-fil<small>Best for OneDrive og Word. Google Disk kan også åpne den.</small></span></button>
     <button class="knapp" id="deltxt">${IKON.tekst}<span>Del som tekstfil<small>Enkel tekst, åpnes overalt</small></span></button>
     <button class="knapp" id="kopier">${IKON.kopi}<span>Kopier teksten<small>Lim inn i Google Dokumenter, Word, e-post …</small></span></button>

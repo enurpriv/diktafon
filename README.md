@@ -11,7 +11,7 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 - **Tittel og overskrift:** «Direktiv tittel …» (eller «sett tittel …») gir dokumentet eller listen ny tittel. «Sett overskrift …» lager en mellomoverskrift i teksten (ekte overskrift i Word-fila), eller en gruppe i en liste. Det du sier fram til pausen blir med. Over 80 tegn gir valgene Forkort, Flytt resten til teksten eller Behold.
 - Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
-- **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep velger du «Vis avkrysningsbokser».
+- **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep trykker du ⊞ nederst til venstre og velger «Avmerkingsbokser».
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
 - **Avslutt** lagrer i listen og gir blank skjerm for nytt diktat, med en stripe for «Del» eller «Åpne igjen». **Forkast** stopper uten å lagre, og kan angres i 10 sekunder. Tomme diktater havner ikke i listen.

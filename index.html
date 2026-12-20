@@ -70,8 +70,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 #lydliste audio{height:34px;flex:1;min-width:0}
 
 /* ---------- Kontrollpanel nederst ---------- */
-.kontroll{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
-.sideknapp{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--tekst2);font-size:.8rem;min-width:70px}
+.kontroll{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.sideknapp{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--tekst2);font-size:.8rem;min-width:62px}
 .sideknapp .sirkel{width:52px;height:52px;border-radius:50%;background:var(--flate);border:1px solid var(--linje);display:grid;place-items:center;box-shadow:var(--skygge);color:var(--tekst)}
 .sideknapp svg{width:24px;height:24px}
 .sideknapp:disabled{opacity:.35}
@@ -87,6 +87,10 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 #mik.pause{background:linear-gradient(145deg,#ffc04a,#d9870b);box-shadow:0 10px 25px rgba(242,165,22,.45)}
 #mik.venter{background:linear-gradient(145deg,#2fd193,#0f8a5c);box-shadow:0 10px 25px rgba(24,164,107,.45);animation:puls 2.6s infinite}
 @keyframes puls{0%{box-shadow:0 0 0 0 rgba(255,93,114,.55),0 10px 25px rgba(0,0,0,.2)}70%{box-shadow:0 0 0 18px rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}100%{box-shadow:0 0 0 0 rgba(255,93,114,0),0 10px 25px rgba(0,0,0,.2)}}
+.stripe{display:flex;align-items:center;gap:8px;background:#111a33;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);animation:inn .2s}
+.stripe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stripe button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:.85rem;white-space:nowrap}
+.stripe button.hoved{background:var(--bla)}
 .miketikett{text-align:center;font-size:.85rem;color:var(--tekst2);margin-top:-4px}
 #stille{text-align:center;font-size:.78rem;color:var(--tekst2);min-height:1.2em}
 
@@ -172,7 +176,11 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
       <div id="lydliste"></div>
     </div>
     <div id="stille"></div>
+    <div class="stripe skjult" id="stripe"><span id="stripetekst"></span><button id="stripeA"></button><button id="stripeB" class="hoved"></button></div>
     <div class="kontroll">
+      <button class="sideknapp" id="forkast" disabled>
+        <span class="sirkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>Forkast
+      </button>
       <button class="sideknapp" id="ferdig" disabled>
         <span class="sirkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>Avslutt
       </button>
@@ -251,7 +259,13 @@ function settTekst(t){
   }
   oppdaterOrd(); lagreDoker(); tegnListe();
 }
+function oppdaterKnapper(){
+  const harTekst = !!(aktiv() && aktiv().tekst.trim());
+  $("ferdig").disabled = (modus === "av" && !harTekst);
+  $("forkast").disabled = !(harTekst || modus !== "av");
+}
 function oppdaterOrd(){
+  if (typeof modus !== "undefined") oppdaterKnapper();
   const n = (hentTekst().match(/\S+/g) || []).length;
   $("ord").textContent = n + (n === 1 ? " ord" : " ord");
 }
@@ -265,7 +279,7 @@ function visDok(){
 function tegnListe(){
   const el = $("dokliste"); el.innerHTML = "";
   if (!doker.length){ el.innerHTML = '<p style="color:var(--tekst2);font-size:.9rem;padding:8px">Ingen diktater ennå.</p>'; return; }
-  for (const d of [...doker].sort((a,b)=>b.endret-a.endret)){
+  for (const d of [...doker].filter(d => d.tekst.trim() || d.id === aktivId).sort((a,b)=>b.endret-a.endret)){
     const b = document.createElement("button");
     b.className = "dok" + (d.id === aktivId ? " aktiv" : "");
     const t = document.createElement("b"); t.textContent = d.tittel || "Uten tittel";
@@ -282,14 +296,14 @@ $("tekst").addEventListener("input", e => { const d = aktiv() || nyttDok(); d.te
 $("nyttdok").addEventListener("click", () => { if (modus === "dikterer") settModus("pause"); nyttDok(); lukkSkuff(); toast("Nytt diktat"); });
 
 /* ---------- Skrive inn tekst: mellomrom, store bokstaver, tegn ---------- */
-const slutterSetning = t => /(^|[.!?]\s*|\n\s*)$/.test(t);   // tom tekst, etter . ! ? eller ny linje
+const slutterSetning = t => /(^|[.!?]\s*|\n\s*)[«(]?$/.test(t);   // tom tekst, etter . ! ? eller ny linje
 const stor = w => w.charAt(0).toLocaleUpperCase("nb-NO") + w.slice(1);
 function leggTilOrd(w, forsteIBit){
   let t = hentTekst();
   if (slutterSetning(t)) w = stor(w);
   // Talegjenkjenningen gir stor forbokstav etter hver pause. Midt i en setning gjøres den liten igjen.
   else if (forsteIBit && /^\p{Lu}\p{Ll}*$/u.test(w)) w = w.charAt(0).toLocaleLowerCase("nb-NO") + w.slice(1);
-  if (t && !/\s$/.test(t)) t += " ";
+  if (t && !/[\s«(]$/.test(t)) t += " ";
   settTekst(t + w);
 }
 function leggTilTegn(p){
@@ -350,7 +364,8 @@ const KOMMANDOER = [
   { id:"start",    vis:"start",         ord:["start","starte","begynn"],          hva:"Starter diktatet (virker også når appen bare står og venter)" },
   { id:"pause",    vis:"pause",         ord:["pause"],                             hva:"Stopper å skrive, men lytter etter neste direktiv" },
   { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              hva:"Fortsetter etter pause" },
-  { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper helt og lagrer" },
+  { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper, lagrer i listen og gir blank skjerm for nytt diktat" },
+  { id:"forkast",  vis:"forkast",       ord:["forkast","forkaste"],                hva:"Stopper uten å lagre. Kan angres i 10 sekunder" },
   { gruppe:"Tegn og avsnitt", tegn:true },
   { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       hva:"Setter punktum ( . )" },
   { id:"komma",    vis:"komma",         ord:["komma",","],                         hva:"Setter komma ( , )" },
@@ -359,6 +374,8 @@ const KOMMANDOER = [
   { id:"kolon",    vis:"kolon",         ord:["kolon",":"],                         hva:"Setter kolon ( : )" },
   { id:"avsnitt",  vis:"nytt avsnitt",  ord:["nytt avsnitt","ny avsnitt","avsnitt"], hva:"Starter nytt avsnitt" },
   { id:"linje",    vis:"ny linje",      ord:["ny linje","linjeskift"],             hva:"Hopper til ny linje" },
+  { id:"anfor",    vis:"anførselstegn", ord:["anførselstegn","anførsel","sitattegn"], hva:"Setter « første gang og » neste gang" },
+  { id:"parentes", vis:"parentes",      ord:["parentes","parantes"],               hva:"Setter ( første gang og ) neste gang" },
   { gruppe:"Rette" },
   { id:"slettavs", vis:"slett siste avsnitt", ord:["slett siste avsnitt","slett avsnitt"], hva:"Fjerner siste avsnitt. Si det igjen for å gå videre bakover" },
   { id:"slettord", vis:"slett siste ord",     ord:["slett siste ord","slett ord"],         hva:"Fjerner siste ord" },
@@ -400,7 +417,7 @@ function finnKommando(ordene, i){
 }
 
 // Ordet for tegn (standard «Sett»), med varianter talegjenkjenningen kan skrive
-const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje"]);
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje","anfor","parentes"]);
 function tegnOrd(){
   const t = rens((inn.tegnord || "").trim());
   if (!t) return [];
@@ -438,7 +455,8 @@ function utfor(id){
   if (navigator.vibrate) navigator.vibrate(35);
   // Disse virker uansett modus
   if (id === "start" || id === "fortsett"){ if (modus !== "dikterer"){ settModus("dikterer"); toast(id === "start" ? "▶ Diktatet starter" : "▶ Fortsetter"); } return; }
-  if (id === "avslutt"){ avslutt("Avsluttet og lagret"); return; }
+  if (id === "avslutt"){ avslutt(); return; }
+  if (id === "forkast"){ forkast(); return; }
   if (id === "hjelp"){ visKommandoer(); return; }
   if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
   if (modus !== "dikterer") return;              // tekstkommandoer bare mens du dikterer
@@ -450,6 +468,8 @@ function utfor(id){
     case "kolon": leggTilTegn(":"); break;
     case "avsnitt": nyttAvsnitt(); break;
     case "linje": nyLinje(); break;
+    case "anfor": parTegn("«", "»"); break;
+    case "parentes": parTegn("(", ")"); break;
     case "slettset": slettSisteSetning(); break;
     case "slettavs": slettSisteAvsnitt(); break;
     case "slettord": slettSisteOrd(); break;
@@ -539,7 +559,7 @@ function settModus(m){
   $("statustekst").textContent = m === "venter" ? "Venter på «" + inn.nokkel + " start»" : MODUSTEKST[m];
   $("mik").className = m;
   $("miketikett").textContent = { av:"Start", venter:"Start nå", dikterer:"Pause", pause:"Fortsett" }[m];
-  $("ferdig").disabled = (m === "av");
+  oppdaterKnapper();
   if (m === "av"){ stoppLytting(); slippSkjerm(); }
   else {
     if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); punktumGjort = true; ventendeTekst = false; startLydopptak(); }
@@ -550,14 +570,57 @@ function settModus(m){
   if (m === "av") stoppLydopptak();
   oppdaterRing();
 }
+// Avslutt: lagre i listen og gi blank skjerm, klar for nytt diktat
 function avslutt(melding){
-  if (modus === "av") return;
-  if (inn.autopunkt && forrigeVarDiktat()) autoPunktum();
-  settModus("av");
-  lagreDoker(true);
-  toast(melding || "Avsluttet og lagret");
+  if (modus !== "av") settModus("av");
+  const d = aktiv();
+  if (!d) return;
+  if (inn.autopunkt && d.tekst.trim()) autoPunktum();
+  aktivId = null; angreStabel = [];
+  if (!d.tekst.trim()){ doker = doker.filter(x => x !== d); lagreDoker(true); visDok(); tegnListe(); return; }
+  lagreDoker(true); visDok(); tegnListe();
+  visStripe((melding || "Lagret") + ": " + (d.tittel || "Diktat"), "Åpne igjen", () => aapneDok(d.id), "Del", () => visDeling(d), 9000);
 }
-const forrigeVarDiktat = () => !!hentTekst().trim();
+// Forkast: fjern diktatet, men la det kunne angres i 10 sekunder
+let forkastTimer = null;
+function forkast(){
+  if (modus !== "av") settModus("av");
+  const d = aktiv();
+  if (!d) return;
+  aktivId = null; angreStabel = [];
+  const plass = doker.indexOf(d);
+  doker = doker.filter(x => x !== d);
+  lagreDoker(true); visDok(); tegnListe();
+  if (!d.tekst.trim()) return;
+  clearTimeout(forkastTimer);
+  forkastTimer = setTimeout(async () => { for (const l of (await dbAlle()).filter(l => l.dok === d.id)) await dbSlett(l.id); }, 10500);
+  visStripe("Forkastet – ikke lagret", "", null, "Angre", () => {
+    clearTimeout(forkastTimer);
+    doker.splice(Math.max(0, plass), 0, d); aapneDok(d.id); toast("Diktatet er tilbake");
+  }, 10000);
+}
+function aapneDok(id){ aktivId = id; angreStabel = []; lagreDoker(true); visDok(); tegnListe(); skjulStripe(); }
+let stripeTimer = null;
+function visStripe(tekst, aTekst, aGjor, bTekst, bGjor, ms){
+  $("stripetekst").textContent = tekst;
+  $("stripeA").textContent = aTekst; $("stripeA").classList.toggle("skjult", !aTekst);
+  $("stripeB").textContent = bTekst;
+  $("stripeA").onclick = () => { skjulStripe(); aGjor && aGjor(); };
+  $("stripeB").onclick = () => { skjulStripe(); bGjor && bGjor(); };
+  $("stripe").classList.remove("skjult");
+  clearTimeout(stripeTimer); stripeTimer = setTimeout(skjulStripe, ms);
+}
+function skjulStripe(){ $("stripe").classList.add("skjult"); }
+// Anførselstegn og parentes: åpne første gang, lukke neste gang
+function parTegn(apne, lukke){
+  let t = hentTekst();
+  const apen = (t.split(apne).length - 1) > (t.split(lukke).length - 1);
+  if (apen){ settTekst(t.replace(/[ \t]+$/, "") + lukke); }
+  else {
+    if (t && !/\s$/.test(t)) t += " ";
+    settTekst(t + apne);
+  }
+}
 
 $("mik").addEventListener("click", () => {
   if (!SR) return visBanner(STOTTE_TEKST);
@@ -565,6 +628,7 @@ $("mik").addEventListener("click", () => {
   else settModus("dikterer");
 });
 $("ferdig").addEventListener("click", () => avslutt());
+$("forkast").addEventListener("click", () => forkast());
 
 /* ---------- Tenkepause-grense og ring rundt mikrofonen ---------- */
 const OMKRETS = 301.6;
@@ -589,7 +653,7 @@ setInterval(() => {
     punktumGjort = true; autoPunktum();
   }
   if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){
-    avslutt("Avsluttet etter " + tidTekst(inn.pause) + " stillhet – lagret");
+    avslutt("Lagret etter " + tidTekst(inn.pause) + " stillhet");
   }
   if (modus === "venter" && Date.now() - venterStart > 15 * 60 * 1000){ settModus("av"); toast("Sluttet å vente etter 15 minutter"); }
   oppdaterRing();
@@ -655,7 +719,7 @@ async function visLyd(){
 }
 
 /* ---------- Lagre og dele ---------- */
-const filnavn = () => ((aktiv() && aktiv().tittel) || "Diktat").replace(/[\\/:*?"<>|]+/g, "").trim() || "Diktat";
+const filnavn = (d = aktiv()) => ((d && d.tittel) || "Diktat").replace(/[\\/:*?"<>|]+/g, "").trim() || "Diktat";
 async function delFil(fil){
   if (navigator.canShare && navigator.canShare({ files:[fil] })){
     try { await navigator.share({ files:[fil], title:fil.name }); return; } catch(e){ if (e.name === "AbortError") return; }
@@ -667,12 +731,13 @@ function lastNed(fil){
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast("Lastet ned " + fil.name);
 }
-const tekstFil = () => new File([((aktiv() && aktiv().tittel) ? aktiv().tittel + "\n\n" : "") + hentTekst()], filnavn() + ".txt", { type:"text/plain" });
-const wordFil  = () => new File([lagDocx((aktiv() && aktiv().tittel) || "", hentTekst())], filnavn() + ".docx",
+const tekstFil = d => new File([(d.tittel ? d.tittel + "\n\n" : "") + d.tekst], filnavn(d) + ".txt", { type:"text/plain" });
+const wordFil  = d => new File([lagDocx(d.tittel || "", d.tekst)], filnavn(d) + ".docx",
                                 { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 
-function visDeling(){
-  if (!hentTekst().trim()) return toast("Det er ingen tekst å lagre ennå");
+function visDeling(d){
+  if (!d || !d.id) d = aktiv();
+  if (!d || !d.tekst.trim()) return toast("Det er ingen tekst å lagre ennå");
   if (modus === "dikterer") settModus("pause");
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
@@ -683,13 +748,13 @@ function visDeling(){
     <button class="knapp" id="kopier">${IKON.kopi}<span>Kopier teksten<small>Lim inn i Google Dokumenter, Word, e-post …</small></span></button>
     <button class="knapp" id="lnword">${IKON.ned}<span>Last ned Word-fil</span></button>
     <button class="knapp" id="lntxt">${IKON.ned}<span>Last ned tekstfil</span></button>`);
-  $("delword").onclick = () => delFil(wordFil());
-  $("deltxt").onclick  = () => delFil(tekstFil());
-  $("lnword").onclick  = () => lastNed(wordFil());
-  $("lntxt").onclick   = () => lastNed(tekstFil());
-  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(hentTekst()); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
+  $("delword").onclick = () => delFil(wordFil(d));
+  $("deltxt").onclick  = () => delFil(tekstFil(d));
+  $("lnword").onclick  = () => lastNed(wordFil(d));
+  $("lntxt").onclick   = () => lastNed(tekstFil(d));
+  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(d.tekst); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
 }
-$("delknapp").addEventListener("click", visDeling);
+$("delknapp").addEventListener("click", () => visDeling());
 
 /* ---------- Lag Word-fil (.docx) uten eksterne biblioteker ---------- */
 function xmlEsc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -858,7 +923,8 @@ function visBanner(t){ const b = $("banner"); b.textContent = t; b.classList.rem
 const STOTTE_TEKST = "Denne nettleseren kan ikke gjøre tale om til tekst. Åpne appen i Chrome eller Edge.";
 
 /* ---------- Oppstart ---------- */
-if (!aktiv()) aktivId = doker[0] ? doker[0].id : null;
+doker = doker.filter(d => d.tekst.trim() || d.id === aktivId);
+if (!aktiv()) aktivId = null;
 visDok(); tegnListe(); settModus("av");
 if (!SR) visBanner(STOTTE_TEKST);
 else if (inn.lyttVedStart){

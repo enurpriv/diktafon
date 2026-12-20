@@ -1,3 +1,41 @@
-# Diktafon
+# Diktafon 🎙️
 
-Tale til tekst på bokmål. Se README når første versjon er flettet inn.
+**Adresse:** https://enurpriv.github.io/diktafon/
+
+## Hva programmet gjør
+En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, som du bearbeider selv etterpå.
+
+- **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
+- **Talekommandoer** med nøkkelordet **«Direktiv»** foran (kan byttes i innstillingene):
+  - start, pause, fortsett, avslutt
+  - punktum, komma, spørsmålstegn, utropstegn, kolon, nytt avsnitt, ny linje
+  - slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre
+  - hjelp (viser kommandolisten)
+  - Sier du «Direktiv» og noe som ikke er en kommando, skrives det som vanlig tekst.
+- **Stor forbokstav** etter punktum ordnes automatisk, og den kan sette punktum selv ved pause (kan slås av).
+- **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
+- **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
+- **Lagre / del:** som Word-fil eller tekstfil til OneDrive, Google Disk eller annet via telefonens delemeny. Eller kopier teksten.
+- **Holder skjermen på** mens den lytter.
+- **Lytter etter «Direktiv start»** når appen åpnes (når mikrofonen er tillatt).
+- **Test av nøkkelordet** i innstillingene, så du ser hvordan appen hører det.
+- **Lydopptak (prøveordning):** kan slås på, men virker bare hvis telefonen lar to bruke mikrofonen samtidig.
+
+## Begrensninger
+- Bruker talegjenkjenningen i Chrome eller Edge (hos Google/Microsoft), så den trenger nett mens du dikterer.
+- Virker best på Android og PC. På iPhone er talegjenkjenning i nettleseren ustabil.
+- Skjermen må stå på, og appen må være åpen.
+- Tømmer du nettleserdataene, forsvinner diktater som ikke er delt eller lastet ned.
+
+## Filer
+| Fil | Hva den er |
+| --- | --- |
+| `index.html` | Hele appen: talegjenkjenning, kommandoer, lagring, Word-fil og deling |
+| `manifest.json` | Navn, farge og ikon når appen installeres |
+| `sw.js` | Gjør at appen kan installeres på mobilen |
+| `icon-192.png`, `icon-512.png` | App-ikonet |
+
+## Status
+Første versjon, laget 20.12.2026. Skal testes på Samsung Fold.
+
+Del av Runes programsamling – se startsiden https://enurpriv.github.io

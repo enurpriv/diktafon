@@ -8,6 +8,7 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
 - **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje, sett anførselstegn (« første gang, » neste gang), sett parentes. «Sett inn …» og «sette …» virker også.
 - **Styring og sletting** med **«Direktiv»** foran: start, pause, fortsett, avslutt, forkast, slett siste setning, slett siste avsnitt, slett siste ord (kan gjentas bakover), angre, hjelp. «Direktiv» virker også foran tegn.
+- **Tittel og overskrift:** «Direktiv tittel …» (eller «sett tittel …») gir dokumentet eller listen ny tittel. «Sett overskrift …» lager en mellomoverskrift i teksten (ekte overskrift i Word-fila), eller en gruppe i en liste. Det du sier fram til pausen blir med. Over 80 tegn gir valgene Forkort, Flytt resten til teksten eller Behold.
 - Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
 - **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep velger du «Vis avkrysningsbokser».
@@ -35,6 +36,6 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 
 ## Status
-Første versjon, laget 20.12.2026. Skal testes på Samsung Fold.
+Laget 20.12.2026 og i bruk på Samsung Fold. Rune tester og kommer med forbedringer underveis.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

@@ -96,10 +96,12 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 .punkt input[type=text]{flex:1;min-width:0;border:0;background:transparent;color:var(--tekst);font:inherit;padding:4px 2px;outline:none}
 .punkt.ferdig input[type=text]{text-decoration:line-through;color:var(--tekst2)}
 .punkt .fjern{border:0;background:none;color:var(--tekst2);font-size:1.3rem;padding:0 6px;line-height:1}
+.punkt.overskrift input[type=text]{font-weight:700;font-size:1.05em}
+.punkt.overskrift{border-bottom:2px solid var(--bla);margin-top:8px}
 .punkt.ny input[type=text]::placeholder{color:var(--tekst2)}
 .punkt.ny .pluss{width:24px;text-align:center;color:var(--tekst2);font-size:1.3rem;flex:none}
-.stripe{display:flex;align-items:center;gap:8px;background:#111a33;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);animation:inn .2s}
-.stripe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stripe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#111a33;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);animation:inn .2s}
+.stripe span{flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stripe button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:.85rem;white-space:nowrap}
 .stripe button.hoved{background:var(--bla)}
 .miketikett{text-align:center;font-size:.85rem;color:var(--tekst2);margin-top:-4px}
@@ -189,7 +191,7 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
       <div id="lydliste"></div>
     </div>
     <div id="stille"></div>
-    <div class="stripe skjult" id="stripe"><span id="stripetekst"></span><button id="stripeA"></button><button id="stripeB" class="hoved"></button></div>
+    <div class="stripe skjult" id="stripe"><span id="stripetekst"></span><button id="stripeA"></button><button id="stripeB" class="hoved"></button><button id="stripeC" class="skjult">Behold</button></div>
     <div class="kontroll">
       <button class="sideknapp" id="forkast" disabled>
         <span class="sirkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>Forkast
@@ -328,15 +330,17 @@ function tegnPunkter(){
   const liste = punkter();
   const ferdig = new Set((d && d.ferdig) || []);
   liste.forEach((p, i) => {
-    const rad = document.createElement("div"); rad.className = "punkt" + (ferdig.has(p) ? " ferdig" : "");
+    const erOv = p.startsWith("▸ ");
+    const rad = document.createElement("div"); rad.className = "punkt" + (erOv ? " overskrift" : ferdig.has(p) ? " ferdig" : "");
     const k = document.createElement("input"); k.type = "checkbox"; k.checked = ferdig.has(p);
+    if (erOv) k.style.visibility = "hidden";
     k.addEventListener("change", () => {
       const f = new Set(d.ferdig || []); k.checked ? f.add(p) : f.delete(p); d.ferdig = [...f];
       d.endret = Date.now(); lagreDoker(); tegnPunkter();
     });
-    const t = document.createElement("input"); t.type = "text"; t.value = p; t.dataset.i = i;
+    const t = document.createElement("input"); t.type = "text"; t.value = erOv ? p.slice(2) : p; t.dataset.i = i;
     t.addEventListener("change", () => {
-      const l = punkter(); const gammel = l[i]; l[i] = t.value.trim();
+      const l = punkter(); const gammel = l[i]; l[i] = t.value.trim() ? (erOv ? "▸ " : "") + t.value.trim() : "";
       d.ferdig = (d.ferdig || []).map(x => x === gammel ? l[i] : x);
       d.tekst = l.filter(Boolean).join("\n") + "\n"; d.endret = Date.now(); lagreDoker(); tegnPunkter(); oppdaterOrd();
     });
@@ -470,6 +474,9 @@ const KOMMANDOER = [
   { id:"linje",    vis:"ny linje",      ord:["ny linje","linjeskift"],             hva:"Hopper til ny linje" },
   { id:"anfor",    vis:"anførselstegn", ord:["anførselstegn","anførsel","sitattegn"], hva:"Setter « første gang og » neste gang" },
   { id:"parentes", vis:"parentes",      ord:["parentes","parantes"],               hva:"Setter ( første gang og ) neste gang" },
+  { gruppe:"Tittel og overskrift" },
+  { id:"tittel",   vis:"tittel …",      ord:["tittel"],                            hva:"Det du sier etter (fram til pause) blir tittel på dokumentet eller listen" },
+  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift"],    hva:"Det du sier etter (fram til pause) blir en mellomoverskrift i teksten, eller en gruppe i listen" },
   { gruppe:"Rette" },
   { id:"slettavs", vis:"slett siste avsnitt", ord:["slett siste avsnitt","slett avsnitt"], hva:"Fjerner siste avsnitt. Si det igjen for å gå videre bakover" },
   { id:"slettord", vis:"slett siste ord",     ord:["slett siste ord","slett ord"],         hva:"Fjerner siste ord" },
@@ -511,7 +518,7 @@ function finnKommando(ordene, i){
 }
 
 // Ordet for tegn (standard «Sett»), med varianter talegjenkjenningen kan skrive
-const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje","anfor","parentes"]);
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt","linje","anfor","parentes","tittel","overskrift"]);
 function tegnOrd(){
   const t = rens((inn.tegnord || "").trim());
   if (!t) return [];
@@ -540,9 +547,79 @@ function behandle(tekst){
       if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
       // ikke et tegn: «sett» skrives som vanlig tekst
     }
+    if (fangst){ fangst.ord.push(w); continue; }  // ord til tittel/overskrift
     if (modus !== "dikterer") continue;          // venter/pause: bare kommandoer teller
     if (erTegn(w)) leggTilTegn(w); else { leggTilOrd(w, forste); forste = false; }
   }
+  // Tittel/overskrift slutter ved pause (slutten av denne biten), hvis noe er sagt
+  if (fangst && fangst.ord.length) fullforFangst();
+}
+
+/* ---------- Tittel og mellomoverskrift ---------- */
+const MAKS_OVERSKRIFT = 80;
+let fangst = null;   // { type: "tittel" | "overskrift", ord: [], tid }
+function startFangst(type){
+  if (fangst && fangst.ord.length) fullforFangst();
+  fangst = { type, ord: [], tid: Date.now() };
+  toast(type === "tittel" ? "Si tittelen …" : "Si overskriften …");
+}
+function fangstTekst(ord){
+  let t = "";
+  for (const w of ord){ if (erTegn(w)) t = t.replace(/\s+$/, "") + w; else t += (t ? " " : "") + w; }
+  t = t.replace(/[.\s]+$/, "").trim();
+  return stor(t);
+}
+// Del en lang tekst: første del (helst hele setninger, ellers hele ord) innenfor grensen
+function delOpp(t){
+  let kutt = -1;
+  const setn = /[.!?](\s|$)/g; let m;
+  while ((m = setn.exec(t)) && m.index < MAKS_OVERSKRIFT) kutt = m.index + 1;
+  if (kutt < 10){ kutt = t.lastIndexOf(" ", MAKS_OVERSKRIFT); if (kutt < 1) kutt = MAKS_OVERSKRIFT; }
+  return [t.slice(0, kutt).replace(/[.\s]+$/, "").trim(), stor(t.slice(kutt).trim())];
+}
+function fullforFangst(){
+  const f = fangst; fangst = null;
+  if (!f) return;
+  const tekst = fangstTekst(f.ord);
+  if (!tekst) return;
+  if (f.type === "tittel") settTittel(tekst); else settInnOverskrift(tekst);
+  if (tekst.length > MAKS_OVERSKRIFT){
+    const [forsteDel, rest] = delOpp(tekst);
+    const navn = f.type === "tittel" ? "Tittelen" : "Overskriften";
+    visStripe(navn + " er lang (" + tekst.length + " tegn)", "Forkort", () => byttOverskrift(f.type, tekst, forsteDel, ""),
+              "Flytt resten til teksten", () => byttOverskrift(f.type, tekst, forsteDel, rest), 20000);
+    $("stripeC").classList.remove("skjult");
+  } else toast((f.type === "tittel" ? "Tittel: " : "Overskrift: ") + tekst);
+}
+function settTittel(t){
+  const d = aktiv() || nyttDok();
+  d.tittel = t; d.endret = Date.now();
+  $("tittel").value = t; lagreDoker(true); tegnListe();
+}
+function settInnOverskrift(t){
+  if (erListe()){ nyttPunkt(); const x = hentTekst(); settTekst((x && !x.endsWith("\n") ? x + "\n" : x) + "▸ " + t + "\n"); return; }
+  if (inn.autopunkt) autoPunktum();
+  const x = hentTekst().replace(/\s+$/, "");
+  settTekst((x ? x + "\n\n" : "") + "▸ " + t + "\n\n");
+}
+// Forkort eller flytt resten av en for lang tittel/overskrift
+function byttOverskrift(type, lang, kort, rest){
+  const d = aktiv(); if (!d) return;
+  if (type === "tittel"){
+    settTittel(kort);
+    if (rest){
+      if (d.type === "liste") settTekst(rest + "\n" + d.tekst);
+      else settTekst(rest + (/[.!?]$/.test(rest) ? "" : ".") + (d.tekst.trim() ? " " + d.tekst.replace(/^\s+/, "") : " "));
+    }
+  } else {
+    const gammel = "▸ " + lang, ny = "▸ " + kort;
+    const i = d.tekst.lastIndexOf(gammel);
+    if (i < 0) return;
+    let etter = d.tekst.slice(i + gammel.length);
+    if (rest) etter = d.type === "liste" ? "\n" + rest + etter : "\n\n" + rest + (/[.!?]$/.test(rest) ? "" : ".") + " " + etter.replace(/^\s+/, "");
+    settTekst(d.tekst.slice(0, i) + ny + etter);
+  }
+  toast(rest ? "Resten er flyttet til teksten" : "Forkortet");
 }
 
 function utfor(id){
@@ -554,7 +631,16 @@ function utfor(id){
   if (id === "forkast"){ forkast(); return; }
   if (id === "hjelp"){ visKommandoer(); return; }
   if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
+  if (id === "tittel" && modus !== "av"){ startFangst("tittel"); return; }
   if (modus !== "dikterer") return;              // tekstkommandoer bare mens du dikterer
+  if (id === "overskrift"){ startFangst("overskrift"); return; }
+  if (fangst){
+    // inne i en tittel/overskrift: noen tegn hører til den, resten avslutter den
+    const tegn = { komma:",", kolon:":", sporsmal:"?", utrop:"!" }[id];
+    if (tegn){ fangst.ord.push(tegn); return; }
+    fullforFangst();
+    if (id === "punktum" || id === "linje" || id === "avsnitt") return;
+  }
   switch (id){
     case "punktum": erListe() ? nyttPunkt() : leggTilTegn("."); break;
     case "komma": erListe() ? nyttPunkt() : leggTilTegn(","); break;
@@ -655,7 +741,7 @@ function settModus(m){
   $("mik").className = m;
   $("miketikett").textContent = { av:"Start", venter:"Start nå", dikterer:"Pause", pause:"Fortsett" }[m];
   oppdaterKnapper();
-  if (m === "av"){ stoppLytting(); slippSkjerm(); }
+  if (m === "av"){ stoppLytting(); slippSkjerm(); if (fangst && fangst.ord.length) fullforFangst(); fangst = null; }
   else {
     if (m === "dikterer"){ if (!aktiv()) nyttDok(); sistHort = Date.now(); punktumGjort = true; ventendeTekst = false; startLydopptak(); }
     else stoppLydopptak();
@@ -702,6 +788,7 @@ function visStripe(tekst, aTekst, aGjor, bTekst, bGjor, ms){
   $("stripeB").textContent = bTekst;
   $("stripeA").onclick = () => { skjulStripe(); aGjor && aGjor(); };
   $("stripeB").onclick = () => { skjulStripe(); bGjor && bGjor(); };
+  $("stripeC").classList.add("skjult"); $("stripeC").onclick = skjulStripe;
   $("stripe").classList.remove("skjult");
   clearTimeout(stripeTimer); stripeTimer = setTimeout(skjulStripe, ms);
 }
@@ -743,6 +830,7 @@ function oppdaterRing(){
 }
 const tidTekst = s => s < 60 ? Math.round(s) + " s" : (Math.floor(s/60) + " min" + (Math.round(s%60) ? " " + Math.round(s%60) + " s" : ""));
 setInterval(() => {
+  if (fangst && !fangst.ord.length && Date.now() - fangst.tid > 15000) fangst = null;
   // Auto-punktum: ingen nye ord på en stund, og ingenting som venter på å bli skrevet
   if (modus === "dikterer" && inn.autopunkt && !punktumGjort && !ventendeTekst && Date.now() - sistTale > inn.autopunkt * 1000){
     punktumGjort = true; autoPunktum();
@@ -830,9 +918,11 @@ function lastNed(fil){
 function eksportTekst(d){
   if (d.type !== "liste") return d.tekst;
   const f = new Set(d.ferdig || []);
-  return punkter(d).map(p => (f.has(p) ? "☑ " : "☐ ") + p).join("\n");
+  return punkter(d).map(p => p.startsWith("▸ ") ? "\n" + p.slice(2).toUpperCase() : (f.has(p) ? "☑ " : "☐ ") + p).join("\n").trim();
 }
-const tekstFil = d => new File([(d.tittel ? d.tittel + "\n\n" : "") + eksportTekst(d)], filnavn(d) + ".txt", { type:"text/plain" });
+// Tekstfil: mellomoverskrifter uten ▸, med strek under
+const renTekst = t => t.replace(/^▸ (.*)$/gm, (_, o) => o + "\n" + "─".repeat(Math.min(o.length, 40)));
+const tekstFil = d => new File([(d.tittel ? d.tittel + "\n\n" : "") + renTekst(eksportTekst(d))], filnavn(d) + ".txt", { type:"text/plain" });
 const wordFil  = d => new File([lagDocx(d.tittel || "", eksportTekst(d))], filnavn(d) + ".docx",
                                 { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 
@@ -852,7 +942,7 @@ function visDeling(d){
     <button class="knapp" id="lntxt">${IKON.ned}<span>Last ned tekstfil</span></button>`);
   if ($("delkeep")) $("delkeep").onclick = async () => {
     const f = new Set(d.ferdig || []);
-    const tekst = punkter(d).filter(p => !f.has(p)).join("\n");
+    const tekst = punkter(d).filter(p => !f.has(p)).map(p => p.startsWith("▸ ") ? p.slice(2).toUpperCase() : p).join("\n");
     if (!tekst) return toast("Alt er krysset av – ingenting å sende");
     if (navigator.share){ try { await navigator.share({ title: d.tittel || "Liste", text: tekst }); return; } catch(e){ if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(tekst); toast("Listen er kopiert – lim den inn i Keep"); } catch(e){ toast("Klarte ikke å dele"); }
@@ -861,7 +951,7 @@ function visDeling(d){
   $("deltxt").onclick  = () => delFil(tekstFil(d));
   $("lnword").onclick  = () => lastNed(wordFil(d));
   $("lntxt").onclick   = () => lastNed(tekstFil(d));
-  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(eksportTekst(d)); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
+  $("kopier").onclick  = async () => { try { await navigator.clipboard.writeText(renTekst(eksportTekst(d))); toast("Teksten er kopiert"); } catch(e){ $("tekst").select(); document.execCommand("copy"); toast("Teksten er kopiert"); } };
 }
 $("delknapp").addEventListener("click", () => visDeling());
 
@@ -872,7 +962,10 @@ function lagDocx(tittel, tekst){
   const run = s => s.split("\n").map((l,i) => (i ? "<w:br/>" : "") + `<w:t xml:space="preserve">${xmlEsc(l)}</w:t>`).join("");
   let kropp = "";
   if (tittel) kropp += `<w:p><w:pPr><w:spacing w:after="240"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t xml:space="preserve">${xmlEsc(tittel)}</w:t></w:r></w:p>`;
-  for (const a of avsnitt) kropp += `<w:p><w:pPr><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/></w:rPr>${run(a)}</w:r></w:p>`;
+  for (const a of avsnitt){
+    if (a.startsWith("▸ ") && !a.includes("\n")){ kropp += `<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="30"/></w:rPr><w:t xml:space="preserve">${xmlEsc(a.slice(2))}</w:t></w:r></w:p>`; continue; }
+    kropp += `<w:p><w:pPr><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/></w:rPr>${run(a)}</w:r></w:p>`;
+  }
   const filer = {
     "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
     "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,

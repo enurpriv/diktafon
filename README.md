@@ -1,13 +1,13 @@
 # Diktafon 🎙️
 
 **Adresse:** https://enurpriv.github.io/diktafon/  
-**Versjon:** 1.1
+**Versjon:** 1.2
 
 ## Hva programmet gjør
 En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
 
 - **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Skjermtekstene er på norsk. Dansk gjenkjennes litt svakere. Den store kommandolisten har knapper for norsk, svensk og dansk, så du kan se kommandoene på et annet språk uten å bytte. Flaggene er tegnet i appen, så de vises også på Windows.
-- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil. Kommandoer-fanen viser eksempler på språket du har valgt. Nederst står «Et Enur-program · versjon 1.1».
+- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil. Kommandoer-fanen viser eksempler på språket du har valgt. Nederst står «Et Enur-program · versjon 1.2».
 
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
 - **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje, sett anførselstegn (« første gang, » neste gang), sett parentes. «Sett inn …» og «sette …» virker også.
@@ -38,8 +38,9 @@ En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett i
 | `manifest.json` | Navn, farge og ikon når appen installeres |
 | `sw.js` | Gjør at appen kan installeres på mobilen |
 | `icon-192.png`, `icon-512.png` | App-ikonet |
+| `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
-Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjon 1.1 (25.12.2026): kommandoer på valgt språk i hjelpen, språkknapper i kommandolisten, egne flagg. Versjonsnummeret økes ved hver endring.
+Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjon 1.1 (25.12.2026): kommandoer på valgt språk i hjelpen, språkknapper i kommandolisten, egne flagg. Versjon 1.2 (25.12.2026): delekopi på Cloudflare som oppdateres automatisk (`.github/workflows/del-cloudflare.yml`). Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

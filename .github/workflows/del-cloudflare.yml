@@ -6,7 +6,7 @@ name: Del på Cloudflare
 on:
   push:
     branches: [main]
-    paths: [index.html, manifest.json, sw.js, icon-192.png, icon-512.png]
+    paths: [index.html, manifest.json, sw.js, icon-192.png, icon-512.png, .github/workflows/del-cloudflare.yml]
   workflow_dispatch:
 
 permissions:

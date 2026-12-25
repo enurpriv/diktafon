@@ -270,7 +270,7 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "1.1";
+const VERSJON = "1.2";
 
 /* ---------- Språk ---------- */
 const SPRAK = {

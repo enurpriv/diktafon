@@ -1,9 +1,13 @@
 # Diktafon 🎙️
 
-**Adresse:** https://enurpriv.github.io/diktafon/
+**Adresse:** https://enurpriv.github.io/diktafon/  
+**Versjon:** 1.0
 
 ## Hva programmet gjør
-En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, som du bearbeider selv etterpå.
+En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
+
+- **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Skjermtekstene er på norsk. Dansk gjenkjennes litt svakere.
+- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil. Nederst står «Et Enur-program · versjon 1.0».
 
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
 - **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje, sett anførselstegn (« første gang, » neste gang), sett parentes. «Sett inn …» og «sette …» virker også.
@@ -36,6 +40,6 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 
 ## Status
-Laget 20.12.2026 og i bruk på Samsung Fold. Rune tester og kommer med forbedringer underveis.
+Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

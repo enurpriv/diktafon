@@ -94,7 +94,11 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 .sprakvalg{display:grid;gap:8px;margin-top:10px}
 .sprakvalg button{display:flex;align-items:center;gap:12px;border:1px solid var(--linje);background:var(--flate2);border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;text-align:left;color:var(--tekst)}
 .sprakvalg button.valgt{border-color:var(--bla);box-shadow:0 0 0 2px var(--bla) inset}
-.sprakvalg .flagg{font-size:1.6rem}
+.sprakvalg .flagg svg{height:22px;width:auto}
+.flagg svg,svg.flagg{display:inline-block;vertical-align:-2px;height:.95em;width:auto;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.komsprak{display:flex;gap:6px;margin:8px 0 4px}
+.komsprak button{display:flex;align-items:center;gap:6px;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:6px 12px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.komsprak button.valgt{background:var(--bla);border-color:var(--bla);color:#fff}
 .sprakvalg small{display:block;font-weight:400;color:var(--tekst2);font-size:.82rem}
 .hjelpknapp{width:38px;height:38px;border-radius:50%;border:0;background:var(--gul);color:#1b1300;font:800 1.25rem/1 system-ui,sans-serif;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .hjelpknapp:active{transform:scale(.94)}
@@ -266,13 +270,19 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "1.0";
+const VERSJON = "1.1";
 
 /* ---------- Språk ---------- */
 const SPRAK = {
   nb: { kode:"nb-NO", navn:"Norsk",  flagg:"🇳🇴", kort:"NO", tegn:["sett","set","sette"], inn:["inn"] },
   sv: { kode:"sv-SE", navn:"Svensk", flagg:"🇸🇪", kort:"SV", tegn:["sätt","sätta","sett","set"], inn:["in"] },
   da: { kode:"da-DK", navn:"Dansk",  flagg:"🇩🇰", kort:"DA", tegn:["sæt","sætte","set","sæt"], inn:["ind"] },
+};
+// Flagg tegnet selv (Windows viser ikke flagg-emojier)
+const FLAGG = {
+  nb: '<svg class="flagg" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205b"/></svg>',
+  sv: '<svg class="flagg" viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006aa7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#fecc00"/></svg>',
+  da: '<svg class="flagg" viewBox="0 0 37 28" aria-hidden="true"><rect width="37" height="28" fill="#c8102e"/><path d="M12 0h4v28h-4zM0 12h37v4H0z" fill="#fff"/></svg>',
 };
 const sprakFor = d => SPRAK[d && d.lang] ? d.lang : (SPRAK[inn.sprak] ? inn.sprak : "nb");
 
@@ -362,7 +372,7 @@ $("typeListe").addEventListener("click", () => velgType("liste"));
 /* ---------- Språkvalg (hvert diktat husker sitt språk) ---------- */
 function visSprak(){
   const sp = SPRAK[sprakFor(aktiv())];
-  $("sprakknapp").innerHTML = `<span>${sp.flagg}</span>${sp.kort}`;
+  $("sprakknapp").innerHTML = FLAGG[sprakFor(aktiv())] + sp.kort;
   $("sprakknapp").title = "Språk: " + sp.navn;
   // Lytter appen på et annet språk, start lyttingen på nytt med riktig språk
   if (typeof gjen !== "undefined" && gjen && gjen.lang !== sp.kode){ try { gjen.abort(); } catch(e){} }
@@ -382,7 +392,7 @@ function visSprakvalg(){
     <h2>Språk</h2>
     <p class="inn">Velg språket du snakker. Valget gjelder dette diktatet og de neste du lager. Skjermtekstene er fortsatt på norsk.</p>
     <div class="sprakvalg">${Object.entries(SPRAK).map(([k,v]) =>
-      `<button data-sp="${k}" class="${k === na ? "valgt" : ""}"><span class="flagg">${v.flagg}</span><span>${v.navn}<small>${tekst[k]}</small></span></button>`).join("")}</div>`);
+      `<button data-sp="${k}" class="${k === na ? "valgt" : ""}"><span class="flagg">${FLAGG[k]}</span><span>${v.navn}<small>${tekst[k]}</small></span></button>`).join("")}</div>`);
   $("panel").querySelectorAll("[data-sp]").forEach(b => b.onclick = () => velgSprak(b.dataset.sp));
 }
 $("sprakknapp").addEventListener("click", visSprakvalg);
@@ -1120,10 +1130,12 @@ function aapnePanel(html){ $("panel").innerHTML = html; $("panelbg").classList.r
 function lukkPanel(){ $("panelbg").classList.add("skjult"); if (testerNokkel) stoppTest(); }
 $("panelbg").addEventListener("click", e => { if (e.target === $("panelbg")) lukkPanel(); });
 
-function visKommandoer(){
-  const n = inn.nokkel, sp = sprakFor(aktiv());
-  const tv = !inn.tegnord ? "" : rens(inn.tegnord) === "sett" && sp !== "nb" ? stor(SPRAK[sp].tegn[0]) : inn.tegnord;
-  const eks = id => { const k = KOMMANDOER.find(x => x.id === id); return sp !== "nb" && k[sp] ? k[sp][0] : k.ord[0]; };
+// Ordet foran tegn og et eksempelord for en kommando, på et gitt språk
+const tegnordFor = sp => !inn.tegnord ? "" : rens(inn.tegnord) === "sett" && sp !== "nb" ? stor(SPRAK[sp].tegn[0]) : inn.tegnord;
+const ordFor = (id, sp) => { const k = KOMMANDOER.find(x => x.id === id); return sp !== "nb" && k[sp] ? k[sp][0] : k.ord[0]; };
+function visKommandoer(visSp){
+  const n = inn.nokkel, sp = SPRAK[visSp] ? visSp : sprakFor(aktiv());
+  const tv = tegnordFor(sp), eks = id => ordFor(id, sp);
   let rader = "";
   for (const k of KOMMANDOER){
     if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${k.gruppe}</td></tr>`; continue; }
@@ -1134,14 +1146,18 @@ function visKommandoer(){
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Kommandoer${sp !== "nb" ? " – " + SPRAK[sp].navn.toLowerCase() : ""}</h2>
+    <div class="komsprak" role="group" aria-label="Vis kommandoene på">${Object.entries(SPRAK).map(([k,v]) =>
+      `<button data-ks="${k}" class="${k === sp ? "valgt" : ""}">${FLAGG[k]}${v.navn}</button>`).join("")}</div>
+    ${sp !== sprakFor(aktiv()) ? `<p class="inn"><b>Bare visning:</b> diktatet ditt står fortsatt på ${SPRAK[sprakFor(aktiv())].navn.toLowerCase()}. Bytt språk med knappen ved tittelen.</p>` : ""}
     <p class="inn">${tv ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(tv)}» først, f.eks. «… ${xmlEsc(tv.toLowerCase())} ${xmlEsc(eks("komma"))}, …». «${xmlEsc(tv)} ${SPRAK[sp].inn[0]}» virker også. ` : ""}
     <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} ${xmlEsc(eks("slettset"))}».${tv ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
     Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.<br>
     ${sp !== "nb" ? `<b>${SPRAK[sp].navn}:</b> de norske ordene virker også.<br>` : ""}
     <b>I en liste</b> (☑ Liste øverst) blir hver pause, «${xmlEsc((tv || n).toLowerCase())} ${xmlEsc(eks("komma"))}» og «${xmlEsc((tv || n).toLowerCase())} ${xmlEsc(eks("punktum"))}» et nytt punkt, og «${xmlEsc(n)} ${xmlEsc(eks("slettset").split(" ").slice(0,2).join(" "))}» fjerner siste punkt.</p>
     <table class="kom">${rader}</table>`);
+  $("panel").querySelectorAll("[data-ks]").forEach(b => b.onclick = () => { const y = $("panel").scrollTop; visKommandoer(b.dataset.ks); $("panel").scrollTop = y; });
 }
-$("hjelpknapp").addEventListener("click", visKommandoer);
+$("hjelpknapp").addEventListener("click", () => visKommandoer());
 
 /* ---------- Hjelp og informasjon («?») ---------- */
 const HJELP = [
@@ -1154,23 +1170,25 @@ const HJELP = [
     <h3>Tenkepauser</h3>
     <p>Appen venter på deg i opptil ${inn.pause >= 60 ? Math.round(inn.pause/60) + " min" : inn.pause + " sek"} uten tale før den avslutter og lagrer selv. Grensen endrer du under Innstillinger (tannhjulet).</p>
     <h3>Punktum og store bokstaver</h3>
-    <p>Når du tar en liten pause (${inn.autopunkt ? inn.autopunkt + " sekunder" : "slått av nå"}), setter appen punktum selv. Store bokstaver ordner den også. Komma må du si: «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} komma».</p>
+    <p>Når du tar en liten pause (${inn.autopunkt ? inn.autopunkt + " sekunder" : "slått av nå"}), setter appen punktum selv. Store bokstaver ordner den også. Komma må du si: «${xmlEsc((tegnordFor(sprakFor(aktiv())) || inn.nokkel).toLowerCase())} ${ordFor("komma", sprakFor(aktiv()))}».</p>
     <h3>Rette selv</h3>
     <p>Du kan når som helst trykke i teksten og skrive med tastaturet.</p>`],
-  ["kom", "Kommandoer", () => `
+  ["kom", "Kommandoer", () => { const sp = sprakFor(aktiv()), t = tegnordFor(sp) || inn.nokkel, tl = xmlEsc(t.toLowerCase()), n = xmlEsc(inn.nokkel), e = id => xmlEsc(ordFor(id, sp)); return `
+    <p>Språk nå: ${FLAGG[sp]} <b>${SPRAK[sp].navn}</b>. Eksemplene under er på dette språket.</p>
     <p>Det finnes to slags kommandoer:</p>
-    <ul><li><b>«${xmlEsc(inn.tegnord || inn.nokkel)}»</b> foran tegn og avsnitt: «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} komma», «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} nytt avsnitt», «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} anførselstegn».</li>
-    <li><b>«${xmlEsc(inn.nokkel)}»</b> foran alt annet: «${xmlEsc(inn.nokkel)} pause», «${xmlEsc(inn.nokkel)} slett siste setning», «${xmlEsc(inn.nokkel)} tittel …», «${xmlEsc(inn.nokkel)} avslutt».</li></ul>
+    <ul><li><b>«${xmlEsc(t)}»</b> foran tegn og avsnitt: «${tl} ${e("komma")}», «${tl} ${e("punktum")}», «${tl} ${e("avsnitt")}», «${tl} ${e("anfor")}».</li>
+    <li><b>«${n}»</b> foran alt annet: «${n} ${e("pause")}», «${n} ${e("slettset")}», «${n} ${e("tittel")} …», «${n} ${e("avslutt")}».</li></ul>
+    ${sp !== "nb" ? `<p>De norske kommandoene virker også.</p>` : ""}
     <p>Står det noe annet etter ordet, skrives det som vanlig tekst.</p>
-    <button class="knapp hoved" id="h-kom">Vis hele kommandolisten</button>`],
+    <button class="knapp hoved" id="h-kom">Vis hele kommandolisten</button>`; }],
   ["liste", "Lister", () => `
     <p>Trykk <b>☑ Liste</b> over teksten for å lage en liste (handleliste, gjøremål o.l.).</p>
-    <ul><li>Hver pause blir et nytt punkt. «Sett komma» og «sett punktum» lager også nytt punkt.</li>
+    <ul><li>Hver pause blir et nytt punkt. «${xmlEsc(tegnordFor(sprakFor(aktiv())) || inn.nokkel)} ${ordFor("komma", sprakFor(aktiv()))}» og «${xmlEsc((tegnordFor(sprakFor(aktiv())) || inn.nokkel).toLowerCase())} ${ordFor("punktum", sprakFor(aktiv()))}» lager også nytt punkt.</li>
     <li>«${xmlEsc(inn.nokkel)} overskrift …» lager en gruppe i listen.</li>
     <li>Kryss av punkter når de er gjort, rett dem, eller fjern dem med ×.</li>
     <li><b>Send til Google Keep</b> (under Del) sender punktene som ikke er krysset av. I Keep: trykk ⊞ nederst til venstre → <b>Avmerkingsbokser</b>.</li></ul>`],
   ["sprak", "Språk", () => `
-    <p>Appen kan skrive <b>norsk</b>, <b>svensk</b> og <b>dansk</b>. Trykk på språkknappen (🇳🇴 NO) ved tittelen for å bytte.</p>
+    <p>Appen kan skrive <b>norsk</b>, <b>svensk</b> og <b>dansk</b>. Trykk på språkknappen (${FLAGG.nb} NO) ved tittelen for å bytte. Den store kommandolisten har egne knapper, så du kan se kommandoene på et annet språk uten å bytte.</p>
     <ul><li>Hvert diktat husker sitt eget språk. Nye diktater får språket du valgte sist.</li>
     <li>På svensk sier du «sätt komma», «sätt punkt», «sätt nytt stycke», «${xmlEsc(inn.nokkel)} radera sista meningen».</li>
     <li>På dansk sier du «sæt komma», «sæt punktum», «sæt nyt afsnit», «${xmlEsc(inn.nokkel)} slet sidste sætning».</li>
@@ -1198,7 +1216,7 @@ function visHjelp(fane){
     <div class="fane">${lag()}</div>
     <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
   $("panel").querySelectorAll("[data-fane]").forEach(b => b.onclick = () => visHjelp(b.dataset.fane));
-  if ($("h-kom")) $("h-kom").onclick = visKommandoer;
+  if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
 }
 $("omknapp").addEventListener("click", () => visHjelp());
 

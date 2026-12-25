@@ -90,6 +90,30 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
 .typevalg{display:flex;background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:3px;gap:2px;flex:none}
 .typevalg button{border:0;background:none;border-radius:9px;padding:5px 10px;font-size:.85rem;color:var(--tekst2);font-weight:600}
 .typevalg button.valgt{background:var(--bla);color:#fff}
+.sprakknapp{flex:none;border:1px solid var(--linje);background:var(--flate);border-radius:12px;padding:5px 9px;font-size:.85rem;font-weight:700;color:var(--tekst2);display:flex;align-items:center;gap:5px}
+.sprakvalg{display:grid;gap:8px;margin-top:10px}
+.sprakvalg button{display:flex;align-items:center;gap:12px;border:1px solid var(--linje);background:var(--flate2);border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;text-align:left;color:var(--tekst)}
+.sprakvalg button.valgt{border-color:var(--bla);box-shadow:0 0 0 2px var(--bla) inset}
+.sprakvalg .flagg{font-size:1.6rem}
+.sprakvalg small{display:block;font-weight:400;color:var(--tekst2);font-size:.82rem}
+.hjelpknapp{width:38px;height:38px;border-radius:50%;border:0;background:var(--gul);color:#1b1300;font:800 1.25rem/1 system-ui,sans-serif;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hjelpknapp:active{transform:scale(.94)}
+@media (max-width:440px){
+  header{gap:6px;padding-left:10px;padding-right:10px}
+  header .logo{display:none}
+  .status{margin-left:2px}
+  .ikonknapp{width:38px;height:38px}
+  .tittelrad{flex-wrap:wrap;row-gap:4px}
+  #tittel{flex:1 1 100%}
+  .tittelrad .ord{margin-right:auto}
+}
+.faner{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}
+.faner button{flex:none;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.faner button.valgt{background:var(--bla);border-color:var(--bla);color:#fff}
+.fane h3{font-size:1rem;margin:14px 0 4px}
+.fane p,.fane li{font-size:.93rem;line-height:1.5}
+.fane ul{padding-left:20px;margin:6px 0}
+.sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--linje);text-align:right;font-weight:600;color:var(--tekst2);font-size:.9rem;letter-spacing:.02em}
 #liste{flex:1;overflow:auto;padding:12px 14px;font-size:var(--skrift,1.08rem)}
 .punkt{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--linje)}
 .punkt input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--gronn)}
@@ -168,6 +192,7 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
   <button class="ikonknapp" id="innstknapp" title="Innstillinger" aria-label="Innstillinger">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
+  <button class="hjelpknapp" id="omknapp" title="Hjelp og informasjon" aria-label="Hjelp og informasjon">?</button>
 </header>
 <div class="banner skjult" id="banner"></div>
 
@@ -182,6 +207,7 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
     <div class="tittelrad">
       <input id="tittel" aria-label="Tittel" placeholder="Tittel">
       <span class="ord" id="ord">0 ord</span>
+      <button class="sprakknapp" id="sprakknapp" title="Språk" aria-label="Språk"></button>
       <div class="typevalg" role="group" aria-label="Type"><button id="typeTekst">📝 Tekst</button><button id="typeListe">☑ Liste</button></div>
     </div>
     <div class="ark">
@@ -240,6 +266,15 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
+const VERSJON = "1.0";
+
+/* ---------- Språk ---------- */
+const SPRAK = {
+  nb: { kode:"nb-NO", navn:"Norsk",  flagg:"🇳🇴", kort:"NO", tegn:["sett","set","sette"], inn:["inn"] },
+  sv: { kode:"sv-SE", navn:"Svensk", flagg:"🇸🇪", kort:"SV", tegn:["sätt","sätta","sett","set"], inn:["in"] },
+  da: { kode:"da-DK", navn:"Dansk",  flagg:"🇩🇰", kort:"DA", tegn:["sæt","sætte","set","sæt"], inn:["ind"] },
+};
+const sprakFor = d => SPRAK[d && d.lang] ? d.lang : (SPRAK[inn.sprak] ? inn.sprak : "nb");
 
 /* ---------- Dokumenter (lagres på telefonen) ---------- */
 let doker = JSON.parse(localStorage.getItem("diktafon-doker") || "[]");
@@ -257,7 +292,7 @@ const navnFraDato = d => "Diktat " + d.toLocaleDateString("nb-NO",{day:"numeric"
 function nyttDok(){
   const n = new Date();
   const type = inn.nyType === "liste" ? "liste" : "tekst";
-  const d = { id: "d" + n.getTime(), type, tittel: (type === "liste" ? "Liste " : "") + navnFraDato(n).replace(/^Diktat /, type === "liste" ? "" : "Diktat "), tekst: "", ferdig: [], opprettet: n.getTime(), endret: n.getTime() };
+  const d = { id: "d" + n.getTime(), type, lang: sprakFor(null), tittel: (type === "liste" ? "Liste " : "") + navnFraDato(n).replace(/^Diktat /, type === "liste" ? "" : "Diktat "), tekst: "", ferdig: [], opprettet: n.getTime(), endret: n.getTime() };
   doker.unshift(d); aktivId = d.id; angreStabel = [];
   lagreDoker(true); visDok(); tegnListe();
   return d;
@@ -292,7 +327,7 @@ function visDok(){
   $("tittel").value = d ? d.tittel : "";
   $("tekst").value = d ? d.tekst : "";
   $("tekst").scrollTop = $("tekst").scrollHeight;
-  visType();
+  visType(); visSprak();
   oppdaterOrd(); visLyd();
 }
 
@@ -323,6 +358,34 @@ function velgType(type){
 }
 $("typeTekst").addEventListener("click", () => velgType("tekst"));
 $("typeListe").addEventListener("click", () => velgType("liste"));
+
+/* ---------- Språkvalg (hvert diktat husker sitt språk) ---------- */
+function visSprak(){
+  const sp = SPRAK[sprakFor(aktiv())];
+  $("sprakknapp").innerHTML = `<span>${sp.flagg}</span>${sp.kort}`;
+  $("sprakknapp").title = "Språk: " + sp.navn;
+  // Lytter appen på et annet språk, start lyttingen på nytt med riktig språk
+  if (typeof gjen !== "undefined" && gjen && gjen.lang !== sp.kode){ try { gjen.abort(); } catch(e){} }
+}
+function velgSprak(sp){
+  inn.sprak = sp; lagreInn();          // nye diktater får samme språk
+  const d = aktiv();
+  if (d){ d.lang = sp; d.endret = Date.now(); lagreDoker(true); }
+  visSprak(); lukkPanel();
+  toast("Språk: " + SPRAK[sp].navn + (sp === "nb" ? "" : " – norske kommandoer virker fortsatt"));
+}
+function visSprakvalg(){
+  const na = sprakFor(aktiv());
+  const tekst = { nb:"Bokmål. Best kvalitet.", sv:"Fungerer godt. Si f.eks. «sätt komma», «sätt punkt».", da:"Fungerer, men litt svakere enn norsk og svensk. Si f.eks. «sæt komma»." };
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Språk</h2>
+    <p class="inn">Velg språket du snakker. Valget gjelder dette diktatet og de neste du lager. Skjermtekstene er fortsatt på norsk.</p>
+    <div class="sprakvalg">${Object.entries(SPRAK).map(([k,v]) =>
+      `<button data-sp="${k}" class="${k === na ? "valgt" : ""}"><span class="flagg">${v.flagg}</span><span>${v.navn}<small>${tekst[k]}</small></span></button>`).join("")}</div>`);
+  $("panel").querySelectorAll("[data-sp]").forEach(b => b.onclick = () => velgSprak(b.dataset.sp));
+}
+$("sprakknapp").addEventListener("click", visSprakvalg);
 function tegnPunkter(){
   const el = $("liste"), d = aktiv();
   const fokus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.i : null;
@@ -459,36 +522,69 @@ function angre(){
 // Hver kommando: navn som vises, ordene du kan si, og hva den gjør.
 const KOMMANDOER = [
   { gruppe:"Styring" },
-  { id:"start",    vis:"start",         ord:["start","starte","begynn"],          hva:"Starter diktatet (virker også når appen bare står og venter)" },
-  { id:"pause",    vis:"pause",         ord:["pause"],                             hva:"Stopper å skrive, men lytter etter neste direktiv" },
-  { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              hva:"Fortsetter etter pause" },
-  { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        hva:"Stopper, lagrer i listen og gir blank skjerm for nytt diktat" },
-  { id:"forkast",  vis:"forkast",       ord:["forkast","forkaste"],                hva:"Stopper uten å lagre. Kan angres i 10 sekunder" },
+  { id:"start",    vis:"start",         ord:["start","starte","begynn"],          sv:["starta","start","börja"], da:["start","begynd","starte"],
+    hva:"Starter diktatet (virker også når appen bare står og venter)" },
+  { id:"pause",    vis:"pause",         ord:["pause"],                             sv:["paus","pausa"], da:["pause"],
+    hva:"Stopper å skrive, men lytter etter neste direktiv" },
+  { id:"fortsett", vis:"fortsett",      ord:["fortsett","fortsette"],              sv:["fortsätt","fortsätta"], da:["fortsæt","fortsætte"],
+    hva:"Fortsetter etter pause" },
+  { id:"avslutt",  vis:"avslutt",       ord:["avslutt","avslutte","stopp"],        sv:["avsluta","sluta","stopp","stop"], da:["afslut","afslutte","stop"],
+    hva:"Stopper, lagrer i listen og gir blank skjerm for nytt diktat" },
+  { id:"forkast",  vis:"forkast",       ord:["forkast","forkaste"],                sv:["kasta","släng"], da:["kassér","kasser","smid væk"],
+    hva:"Stopper uten å lagre. Kan angres i 10 sekunder" },
   { gruppe:"Tegn og avsnitt", tegn:true },
-  { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       hva:"Setter punktum ( . )" },
-  { id:"komma",    vis:"komma",         ord:["komma",","],                         hva:"Setter komma ( , )" },
-  { id:"sporsmal", vis:"spørsmålstegn", ord:["spørsmålstegn","?"],                 hva:"Setter spørsmålstegn ( ? )" },
-  { id:"utrop",    vis:"utropstegn",    ord:["utropstegn","!"],                    hva:"Setter utropstegn ( ! )" },
-  { id:"kolon",    vis:"kolon",         ord:["kolon",":"],                         hva:"Setter kolon ( : )" },
-  { id:"avsnitt",  vis:"nytt avsnitt",  ord:["nytt avsnitt","ny avsnitt","avsnitt"], hva:"Starter nytt avsnitt" },
-  { id:"linje",    vis:"ny linje",      ord:["ny linje","linjeskift"],             hva:"Hopper til ny linje" },
-  { id:"anfor",    vis:"anførselstegn", ord:["anførselstegn","anførsel","sitattegn"], hva:"Setter « første gang og » neste gang" },
-  { id:"parentes", vis:"parentes",      ord:["parentes","parantes"],               hva:"Setter ( første gang og ) neste gang" },
+  { id:"punktum",  vis:"punktum",       ord:["punktum","."],                       sv:["punkt"], da:["punktum"],
+    hva:"Setter punktum ( . )" },
+  { id:"komma",    vis:"komma",         ord:["komma",","],                         sv:["komma"], da:["komma"],
+    hva:"Setter komma ( , )" },
+  { id:"sporsmal", vis:"spørsmålstegn", ord:["spørsmålstegn","?"],                 sv:["frågetecken"], da:["spørgsmålstegn"],
+    hva:"Setter spørsmålstegn ( ? )" },
+  { id:"utrop",    vis:"utropstegn",    ord:["utropstegn","!"],                    sv:["utropstecken"], da:["udråbstegn"],
+    hva:"Setter utropstegn ( ! )" },
+  { id:"kolon",    vis:"kolon",         ord:["kolon",":"],                         sv:["kolon"], da:["kolon"],
+    hva:"Setter kolon ( : )" },
+  { id:"avsnitt",  vis:"nytt avsnitt",  ord:["nytt avsnitt","ny avsnitt","avsnitt"], sv:["nytt stycke","stycke"], da:["nyt afsnit","afsnit"],
+    hva:"Starter nytt avsnitt" },
+  { id:"linje",    vis:"ny linje",      ord:["ny linje","linjeskift"],             sv:["ny rad","radbrytning"], da:["ny linje","linjeskift"],
+    hva:"Hopper til ny linje" },
+  { id:"anfor",    vis:"anførselstegn", ord:["anførselstegn","anførsel","sitattegn"], sv:["citattecken","citat"], da:["anførselstegn","citationstegn","citat"],
+    hva:"Setter « første gang og » neste gang" },
+  { id:"parentes", vis:"parentes",      ord:["parentes","parantes"],               sv:["parentes","parantes"], da:["parentes","parantes"],
+    hva:"Setter ( første gang og ) neste gang" },
   { gruppe:"Tittel og overskrift" },
-  { id:"tittel",   vis:"tittel …",      ord:["tittel"],                            hva:"Det du sier etter (fram til pause) blir tittel på dokumentet eller listen" },
-  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift"],    hva:"Det du sier etter (fram til pause) blir en mellomoverskrift i teksten, eller en gruppe i listen" },
+  { id:"tittel",   vis:"tittel …",      ord:["tittel"],                            sv:["titel"], da:["titel"],
+    hva:"Det du sier etter (fram til pause) blir tittel på dokumentet eller listen" },
+  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift"],    sv:["rubrik","mellanrubrik","underrubrik"], da:["overskrift","mellemrubrik"],
+    hva:"Det du sier etter (fram til pause) blir en mellomoverskrift i teksten, eller en gruppe i listen" },
   { gruppe:"Rette" },
-  { id:"slettavs", vis:"slett siste avsnitt", ord:["slett siste avsnitt","slett avsnitt"], hva:"Fjerner siste avsnitt. Si det igjen for å gå videre bakover" },
-  { id:"slettord", vis:"slett siste ord",     ord:["slett siste ord","slett ord"],         hva:"Fjerner siste ord" },
-  { id:"slettset", vis:"slett siste setning", ord:["slett siste setning","slett setning","slett siste"], hva:"Fjerner siste setning. Si det igjen for å gå videre bakover" },
-  { id:"angre",    vis:"angre",         ord:["angre","angra"],                     hva:"Henter tilbake det du sist slettet" },
+  { id:"slettavs", vis:"slett siste avsnitt", ord:["slett siste avsnitt","slett avsnitt"],
+    sv:["radera sista stycket","radera stycke","ta bort stycke"], da:["slet sidste afsnit","slet afsnit"],
+    hva:"Fjerner siste avsnitt. Si det igjen for å gå videre bakover" },
+  { id:"slettord", vis:"slett siste ord",     ord:["slett siste ord","slett ord"],
+    sv:["radera sista ordet","radera ord","ta bort ord"], da:["slet sidste ord","slet ord"],
+    hva:"Fjerner siste ord" },
+  { id:"slettset", vis:"slett siste setning", ord:["slett siste setning","slett setning","slett siste"],
+    sv:["radera sista meningen","radera mening","ta bort mening","radera sista"], da:["slet sidste sætning","slet sætning","slet sidste"],
+    hva:"Fjerner siste setning. Si det igjen for å gå videre bakover" },
+  { id:"angre",    vis:"angre",         ord:["angre","angra"],                     sv:["ångra"], da:["fortryd","fortryde"],
+    hva:"Henter tilbake det du sist slettet" },
   { gruppe:"Annet" },
-  { id:"hjelp",    vis:"hjelp",         ord:["hjelp"],                             hva:"Viser denne listen" },
+  { id:"hjelp",    vis:"hjelp",         ord:["hjelp"],                             sv:["hjälp"], da:["hjælp"],
+    hva:"Viser denne listen" },
 ];
-// Lag oppslagsliste, lengste fraser først (så «slett siste setning» vinner over «slett siste»)
-const FRASER = [];
-for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
-FRASER.sort((a,b) => b.ord.length - a.ord.length);
+// Oppslagslister per språk, lengste fraser først (så «slett siste setning» vinner over «slett siste»).
+// Norske ord virker alltid; på svensk og dansk virker i tillegg ordene for det språket.
+const FRASER_SPRAK = {};
+for (const sp of Object.keys(SPRAK)){
+  const liste = [], sett = new Set();
+  for (const k of KOMMANDOER) if (k.id) for (const o of [...k.ord, ...(sp === "nb" ? [] : (k[sp] || []))]){
+    const nokkel = k.id + "|" + o;
+    if (!sett.has(nokkel)){ sett.add(nokkel); liste.push({ id:k.id, ord:o.split(" ") }); }
+  }
+  liste.sort((a,b) => b.ord.length - a.ord.length);
+  FRASER_SPRAK[sp] = liste;
+}
+const visOrd = (k, sp) => sp !== "nb" && k[sp] ? k[sp][0] + (k.id === "tittel" || k.id === "overskrift" ? " …" : "") : k.vis;
 
 const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
 const erTegn = w => /^[.,!?:;]$/.test(w);
@@ -501,7 +597,7 @@ function finnKommando(ordene, i){
   // hopp over tegn som talegjenkjenningen kan ha satt rett etter nøkkelordet ("Direktiv, punktum")
   let j = i;
   while (j < ordene.length && ordene[j] === "," ) j++;
-  for (const f of FRASER){
+  for (const f of FRASER_SPRAK[sprakFor(aktiv())]){
     let ok = true;
     for (let k = 0; k < f.ord.length; k++){
       const w = ordene[j + k];
@@ -522,7 +618,7 @@ const TEGN_IDER = new Set(["punktum","komma","sporsmal","utrop","kolon","avsnitt
 function tegnOrd(){
   const t = rens((inn.tegnord || "").trim());
   if (!t) return [];
-  return t === "sett" ? ["sett","set","sette"] : [t];
+  return t === "sett" ? [...new Set(["sett","set","sette", ...SPRAK[sprakFor(aktiv())].tegn])] : [t];
 }
 
 // Behandle en ferdig bit med tale
@@ -542,7 +638,7 @@ function behandle(tekst){
     // «Sett komma», «sett inn punktum», «sette nytt avsnitt» … (bare tegn og avsnitt)
     if (modus === "dikterer" && tegnOrd().includes(rens(w))){
       let j = i + 1;
-      if (ordene[j] && rens(ordene[j]) === "inn") j++;
+      if (ordene[j] && ["inn", ...SPRAK[sprakFor(aktiv())].inn].includes(rens(ordene[j]))) j++;
       const k = finnKommando(ordene, j);
       if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
       // ikke et tegn: «sett» skrives som vanlig tekst
@@ -676,7 +772,7 @@ function lytt(){
   skalLytte = true;
   if (gjen || !SR) return;
   const g = new SR();
-  g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
+  g.lang = SPRAK[sprakFor(aktiv())].kode; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
   behandlet = new Set(); sisteFerdigRa = "";
   g.onstart = () => {
     feilPaRad = 0; nektPaRad = 0;
@@ -719,7 +815,7 @@ function lytt(){
       if (modus === "venter"){ skalLytte = false; settModus("av"); return; }
       if (nektPaRad < 3){ feilPaRad++; return; }
       skalLytte = false; settModus("av");
-      visBanner("Appen fikk ikke bruke mikrofonen. Kanskje en annen app bruker den? Lukk den og trykk på mikrofonen igjen. Hjelper ikke det: Chrome-innstillinger → Nettstedsinnstillinger → Mikrofon → tillat enurpriv.github.io.");
+      visBanner("Appen fikk ikke bruke mikrofonen. Kanskje en annen app bruker den? Lukk den og trykk på mikrofonen igjen. Hjelper ikke det: Chrome-innstillinger → Nettstedsinnstillinger → Mikrofon → tillat denne siden.");
       return;
     }
     if (e.error === "network"){ feilPaRad++; if (skalLytte && !document.hidden) $("horertekst").textContent = "Mangler nett – prøver igjen …"; return; }
@@ -944,7 +1040,7 @@ function visDeling(d){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Lagre / del</h2>
     <p class="inn">Velg OneDrive, Google Disk eller noe annet i menyen som kommer opp. Teksten ligger også trygt lagret her i appen.</p>
-    ${d.type === "liste" ? `<button class="knapp hoved" id="delkeep">${IKON.keep}<span>Send til Google Keep<small>Velg Keep i menyen. I Keep: trykk ⋮ eller + og «Vis avkrysningsbokser».</small></span></button>` : ""}
+    ${d.type === "liste" ? `<button class="knapp hoved" id="delkeep">${IKON.keep}<span>Send til Google Keep<small>Velg Keep i menyen. I Keep: trykk ⊞ nederst til venstre og velg «Avmerkingsbokser».</small></span></button>` : ""}
     <button class="knapp ${d.type === "liste" ? "" : "hoved"}" id="delword">${IKON.word}<span>Del som Word-fil<small>Best for OneDrive og Word. Google Disk kan også åpne den.</small></span></button>
     <button class="knapp" id="deltxt">${IKON.tekst}<span>Del som tekstfil<small>Enkel tekst, åpnes overalt</small></span></button>
     <button class="knapp" id="kopier">${IKON.kopi}<span>Kopier teksten<small>Lim inn i Google Dokumenter, Word, e-post …</small></span></button>
@@ -1025,23 +1121,86 @@ function lukkPanel(){ $("panelbg").classList.add("skjult"); if (testerNokkel) st
 $("panelbg").addEventListener("click", e => { if (e.target === $("panelbg")) lukkPanel(); });
 
 function visKommandoer(){
-  const n = inn.nokkel;
+  const n = inn.nokkel, sp = sprakFor(aktiv());
+  const tv = !inn.tegnord ? "" : rens(inn.tegnord) === "sett" && sp !== "nb" ? stor(SPRAK[sp].tegn[0]) : inn.tegnord;
+  const eks = id => { const k = KOMMANDOER.find(x => x.id === id); return sp !== "nb" && k[sp] ? k[sp][0] : k.ord[0]; };
   let rader = "";
   for (const k of KOMMANDOER){
     if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${k.gruppe}</td></tr>`; continue; }
-    const forord = TEGN_IDER.has(k.id) && inn.tegnord ? inn.tegnord : n;
-    rader += `<tr><td><span class="nok">${xmlEsc(forord)}</span> ${k.vis}</td><td>${k.hva}</td></tr>`;
+    const forord = TEGN_IDER.has(k.id) && tv ? tv : n;
+    const ekstra = sp !== "nb" && k[sp] && k[sp][0] !== k.ord[0] ? `<br><small>(norsk: ${k.vis})</small>` : "";
+    rader += `<tr><td><span class="nok">${xmlEsc(forord)}</span> ${visOrd(k, sp)}${ekstra}</td><td>${k.hva}</td></tr>`;
   }
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
-    <h2>Kommandoer</h2>
-    <p class="inn">${inn.tegnord ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(inn.tegnord)}» først, f.eks. «… og så videre, ${xmlEsc(inn.tegnord.toLowerCase())} komma, men …». «${xmlEsc(inn.tegnord)} inn» virker også. ` : ""}
-    <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} slett siste setning».${inn.tegnord ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
+    <h2>Kommandoer${sp !== "nb" ? " – " + SPRAK[sp].navn.toLowerCase() : ""}</h2>
+    <p class="inn">${tv ? `<b>Tegn og avsnitt:</b> si «${xmlEsc(tv)}» først, f.eks. «… ${xmlEsc(tv.toLowerCase())} ${xmlEsc(eks("komma"))}, …». «${xmlEsc(tv)} ${SPRAK[sp].inn[0]}» virker også. ` : ""}
+    <b>Styring og sletting:</b> si «${xmlEsc(n)}» først, f.eks. «${xmlEsc(n)} ${xmlEsc(eks("slettset"))}».${tv ? ` «${xmlEsc(n)}» virker også foran tegn.` : ""}
     Står det noe annet etter ordet, skrives det som vanlig tekst. Punktum ved pause og store bokstaver ordner appen selv.<br>
-    <b>I en liste</b> (☑ Liste øverst) blir hver pause, «sett komma» og «sett punktum» et nytt punkt, og «${xmlEsc(n)} slett siste» fjerner siste punkt.</p>
+    ${sp !== "nb" ? `<b>${SPRAK[sp].navn}:</b> de norske ordene virker også.<br>` : ""}
+    <b>I en liste</b> (☑ Liste øverst) blir hver pause, «${xmlEsc((tv || n).toLowerCase())} ${xmlEsc(eks("komma"))}» og «${xmlEsc((tv || n).toLowerCase())} ${xmlEsc(eks("punktum"))}» et nytt punkt, og «${xmlEsc(n)} ${xmlEsc(eks("slettset").split(" ").slice(0,2).join(" "))}» fjerner siste punkt.</p>
     <table class="kom">${rader}</table>`);
 }
 $("hjelpknapp").addEventListener("click", visKommandoer);
+
+/* ---------- Hjelp og informasjon («?») ---------- */
+const HJELP = [
+  ["bruk", "Slik bruker du", () => `
+    <h3>Kom i gang</h3>
+    <ul><li>Trykk på den store mikrofonen og snakk. Teksten kommer fortløpende.</li>
+    <li>Du kan også si «${xmlEsc(inn.nokkel)} start» når appen står og venter.</li>
+    <li>Trykk på mikrofonen igjen for <b>pause</b>, og en gang til for å fortsette.</li>
+    <li><b>Avslutt</b> lagrer diktatet i listen og gir blank skjerm. <b>Forkast</b> sletter det (kan angres i 10 sekunder).</li></ul>
+    <h3>Tenkepauser</h3>
+    <p>Appen venter på deg i opptil ${inn.pause >= 60 ? Math.round(inn.pause/60) + " min" : inn.pause + " sek"} uten tale før den avslutter og lagrer selv. Grensen endrer du under Innstillinger (tannhjulet).</p>
+    <h3>Punktum og store bokstaver</h3>
+    <p>Når du tar en liten pause (${inn.autopunkt ? inn.autopunkt + " sekunder" : "slått av nå"}), setter appen punktum selv. Store bokstaver ordner den også. Komma må du si: «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} komma».</p>
+    <h3>Rette selv</h3>
+    <p>Du kan når som helst trykke i teksten og skrive med tastaturet.</p>`],
+  ["kom", "Kommandoer", () => `
+    <p>Det finnes to slags kommandoer:</p>
+    <ul><li><b>«${xmlEsc(inn.tegnord || inn.nokkel)}»</b> foran tegn og avsnitt: «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} komma», «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} nytt avsnitt», «${xmlEsc((inn.tegnord || inn.nokkel).toLowerCase())} anførselstegn».</li>
+    <li><b>«${xmlEsc(inn.nokkel)}»</b> foran alt annet: «${xmlEsc(inn.nokkel)} pause», «${xmlEsc(inn.nokkel)} slett siste setning», «${xmlEsc(inn.nokkel)} tittel …», «${xmlEsc(inn.nokkel)} avslutt».</li></ul>
+    <p>Står det noe annet etter ordet, skrives det som vanlig tekst.</p>
+    <button class="knapp hoved" id="h-kom">Vis hele kommandolisten</button>`],
+  ["liste", "Lister", () => `
+    <p>Trykk <b>☑ Liste</b> over teksten for å lage en liste (handleliste, gjøremål o.l.).</p>
+    <ul><li>Hver pause blir et nytt punkt. «Sett komma» og «sett punktum» lager også nytt punkt.</li>
+    <li>«${xmlEsc(inn.nokkel)} overskrift …» lager en gruppe i listen.</li>
+    <li>Kryss av punkter når de er gjort, rett dem, eller fjern dem med ×.</li>
+    <li><b>Send til Google Keep</b> (under Del) sender punktene som ikke er krysset av. I Keep: trykk ⊞ nederst til venstre → <b>Avmerkingsbokser</b>.</li></ul>`],
+  ["sprak", "Språk", () => `
+    <p>Appen kan skrive <b>norsk</b>, <b>svensk</b> og <b>dansk</b>. Trykk på språkknappen (🇳🇴 NO) ved tittelen for å bytte.</p>
+    <ul><li>Hvert diktat husker sitt eget språk. Nye diktater får språket du valgte sist.</li>
+    <li>På svensk sier du «sätt komma», «sätt punkt», «sätt nytt stycke», «${xmlEsc(inn.nokkel)} radera sista meningen».</li>
+    <li>På dansk sier du «sæt komma», «sæt punktum», «sæt nyt afsnit», «${xmlEsc(inn.nokkel)} slet sidste sætning».</li>
+    <li>«${xmlEsc(inn.nokkel)}» er det samme på alle språk, og de norske kommandoene virker alltid.</li>
+    <li>Dansk blir litt svakere gjenkjent enn norsk og svensk.</li></ul>`],
+  ["lagre", "Lagre og dele", () => `
+    <ul><li>Alt lagres bare på denne telefonen (eller PC-en), i nettleseren. Ingen andre ser det.</li>
+    <li>Knappen øverst til venstre viser alle diktatene dine.</li>
+    <li><b>Del</b> nederst gir Word-fil, tekstfil, kopi, eller sending til andre apper (Disk, OneDrive, e-post, Keep).</li>
+    <li>Sletter du nettleserdataene for siden, forsvinner diktatene. Del eller last ned det du vil ta vare på.</li></ul>`],
+  ["tips", "Tips og feil", () => `
+    <ul><li><b>Virker best i Chrome</b> på Android og PC. Talegjenkjenningen trenger nett.</li>
+    <li><b>Mikrofonen virker ikke:</b> en annen app (f.eks. Hjernesprut eller en samtale) kan holde den. Lukk den og trykk på mikrofonen igjen.</li>
+    <li><b>Feil ord:</b> snakk litt saktere og tydelig, og rett med tastaturet etterpå.</li>
+    <li><b>Skjermen slukner:</b> slå på «Hold skjermen på mens appen lytter» under Innstillinger.</li>
+    <li>Tannhjulet har flere valg: nøkkelord, pauselengde, auto-punktum, tekststørrelse og lydopptak (prøve).</li></ul>`],
+];
+function visHjelp(fane){
+  fane = fane || "bruk";
+  const [, , lag] = HJELP.find(h => h[0] === fane);
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Om Diktafon</h2>
+    <div class="faner" role="tablist">${HJELP.map(([id, navn]) => `<button role="tab" data-fane="${id}" class="${id === fane ? "valgt" : ""}" aria-selected="${id === fane}">${navn}</button>`).join("")}</div>
+    <div class="fane">${lag()}</div>
+    <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
+  $("panel").querySelectorAll("[data-fane]").forEach(b => b.onclick = () => visHjelp(b.dataset.fane));
+  if ($("h-kom")) $("h-kom").onclick = visKommandoer;
+}
+$("omknapp").addEventListener("click", () => visHjelp());
 
 function visInnstillinger(){
   const valg = (liste, verdi) => liste.map(([v,t]) => `<option value="${v}" ${+v === +verdi ? "selected" : ""}>${t}</option>`).join("");

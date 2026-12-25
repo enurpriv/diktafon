@@ -1,9 +1,13 @@
 # Diktafon 🎙️
 
-**Adresse:** https://enurpriv.github.io/diktafon/
+**Adresse:** https://enurpriv.github.io/diktafon/  
+**Versjon:** 1.0
 
 ## Hva programmet gjør
-En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, som du bearbeider selv etterpå.
+En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
+
+- **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Skjermtekstene er på norsk. Dansk gjenkjennes litt svakere.
+- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil. Nederst står «Et Enur-program · versjon 1.0».
 
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
 - **Tegn og avsnitt** med **«Sett»** foran: sett punktum, sett komma, sett spørsmålstegn, sett utropstegn, sett kolon, sett nytt avsnitt, sett ny linje, sett anførselstegn (« første gang, » neste gang), sett parentes. «Sett inn …» og «sette …» virker også.
@@ -11,7 +15,7 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 - **Tittel og overskrift:** «Direktiv tittel …» (eller «sett tittel …») gir dokumentet eller listen ny tittel. «Sett overskrift …» lager en mellomoverskrift i teksten (ekte overskrift i Word-fila), eller en gruppe i en liste. Det du sier fram til pausen blir med. Over 80 tegn gir valgene Forkort, Flytt resten til teksten eller Behold.
 - Begge ordene kan byttes i innstillingene. Står det noe annet etter ordet, skrives det som vanlig tekst.
 - **Stor forbokstav** etter punktum ordnes automatisk, og den setter punktum selv når du tar en pause (standard 3 sekunder, kan endres eller slås av).
-- **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep velger du «Vis avkrysningsbokser».
+- **Liste-modus (☑ Liste):** hver pause, «sett komma» eller «sett punktum» blir et nytt punkt med avkrysningsboks, fint til handlelister. Punkter kan skrives, rettes og fjernes for hånd. «Send til Google Keep» sender punktene som ikke er krysset av; i Keep trykker du ⊞ nederst til venstre og velger «Avmerkingsbokser».
 - **Les og rett underveis:** teksten vises mens du snakker, og du kan skrive i den med tastaturet.
 - **Lagres fortløpende på telefonen.** Flere diktater i en liste, og du kan fortsette et diktat senere.
 - **Avslutt** lagrer i listen og gir blank skjerm for nytt diktat, med en stripe for «Del» eller «Åpne igjen». **Forkast** stopper uten å lagre, og kan angres i 10 sekunder. Tomme diktater havner ikke i listen.
@@ -36,6 +40,6 @@ En diktafon som skriver det du sier på norsk bokmål rett inn i et dokument, so
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 
 ## Status
-Laget 20.12.2026 og i bruk på Samsung Fold. Rune tester og kommer med forbedringer underveis.
+Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

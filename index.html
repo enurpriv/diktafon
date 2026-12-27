@@ -326,7 +326,7 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "1.4";
+const VERSJON = "1.5";
 
 /* ---------- Språk ---------- */
 const SPRAK = {
@@ -1266,7 +1266,7 @@ const HJELP = [
     <h3>Det som blir på din enhet</h3>
     <p>Diktatene, innstillingene og eventuelle lydopptak lagres bare i nettleseren din. Ingen andre ser det.</p>
     <h3>Når du snakker</h3>
-    <p>Det er nettleseren din som gjør tale om til tekst, ikke vi. I Chrome og Edge kan lyden da bli sendt til Google eller Microsoft. Det gjelder også når appen venter på «${xmlEsc(inn.nokkel)} start». Vi får verken lyden eller teksten.</p>
+    <p>Det er nettleseren din som gjør tale om til tekst, ikke vi. I Chrome og Edge kan lyden da bli sendt til Google eller Microsoft. Det gjelder også når appen venter på «${xmlEsc(inn.nokkel)} start», og i pause, for da lytter den etter kommandoer. Vi får verken lyden eller teksten.</p>
     <!-- telling-hjelp -->
     <h3>Hvis du sender en tilbakemelding</h3>
     <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>

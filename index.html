@@ -270,7 +270,7 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "1.2";
+const VERSJON = "1.3";
 
 /* ---------- Språk ---------- */
 const SPRAK = {
@@ -1214,7 +1214,7 @@ function visHjelp(fane){
     <h2>Om Diktafon</h2>
     <div class="faner" role="tablist">${HJELP.map(([id, navn]) => `<button role="tab" data-fane="${id}" class="${id === fane ? "valgt" : ""}" aria-selected="${id === fane}">${navn}</button>`).join("")}</div>
     <div class="fane">${lag()}</div>
-    <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
+    <!-- telling-hjelp --><p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
   $("panel").querySelectorAll("[data-fane]").forEach(b => b.onclick = () => visHjelp(b.dataset.fane));
   if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
 }
@@ -1327,5 +1327,6 @@ else if (inn.lyttVedStart){
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("pagehide", () => lagreDoker(true));
 </script>
+<!-- telling-kode -->
 </body>
 </html>

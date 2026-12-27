@@ -44,3 +44,8 @@ En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett i
 Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjon 1.1 (25.12.2026): kommandoer på valgt språk i hjelpen, språkknapper i kommandolisten, egne flagg. Versjon 1.2 (25.12.2026): delekopi på Cloudflare som oppdateres automatisk (`.github/workflows/del-cloudflare.yml`). Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
+
+## Besøkstelling (fra versjon 1.3)
+Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.

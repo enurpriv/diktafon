@@ -7,7 +7,7 @@
 En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
 
 - **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Skjermtekstene er på norsk. Dansk gjenkjennes litt svakere. Den store kommandolisten har knapper for norsk, svensk og dansk, så du kan se kommandoene på et annet språk uten å bytte. Flaggene er tegnet i appen, så de vises også på Windows.
-- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil, Personvern. Kommandoer-fanen viser eksempler på språket du har valgt. Nederst står «Et Enur-program · versjon 1.5».
+- **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil, Personvern. Kommandoer-fanen viser eksempler på språket du har valgt. Nederst står «Et Enur-program · versjon 1.6».
 
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med frivillig e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingen diktater følger med.
 - **Tåler tenkepauser:** du velger selv hvor lang stillhet som er lov (15 sekunder til 10 minutter, eller aldri) før den avslutter og lagrer. En ring rundt mikrofonen viser hvor lenge det har vært stille.
@@ -42,6 +42,8 @@ En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett i
 | `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
+Versjon 1.6 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
+
 Laget 20.12.2026 og i bruk på Samsung Fold. Versjon 1.0 (25.12.2026): svensk og dansk, hjelpevindu, versjonsnummer. Versjon 1.1 (25.12.2026): kommandoer på valgt språk i hjelpen, språkknapper i kommandolisten, egne flagg. Versjon 1.2 (25.12.2026): delekopi på Cloudflare som oppdateres automatisk (`.github/workflows/del-cloudflare.yml`). Versjon 1.4 (27.12.2026): knapp for tilbakemelding og hjelpefane «Personvern». Versjon 1.5 (27.12.2026): «Personvern» sier at mikrofonen også lytter i pause. Versjonsnummeret økes ved hver endring.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io

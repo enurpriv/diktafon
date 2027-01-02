@@ -1,8 +1,8 @@
 // Tjenestearbeider: gjør at Diktafon kan installeres som app.
 // Henter alltid nyeste versjon fra nettet, og bruker lagret kopi hvis nettet mangler.
 // (Selve tale-til-tekst trenger likevel nett, fordi den gjøres hos Google.)
-const LAGER = "diktafon-v2";
-const FILER = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const LAGER = "diktafon-v3";
+const FILER = ["./", "index.html", "sprak.js", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(LAGER).then(c => c.addAll(FILER)));
   self.skipWaiting();

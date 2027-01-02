@@ -111,11 +111,13 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:
   #tittel{flex:1 1 100%}
   .tittelrad .ord{margin-right:auto}
 }
-.faner{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}
-.faner button{flex:none;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.panel:has(.faner){max-width:740px}
+.faner{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.faner button{flex:none;min-height:40px;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
 .faner button.valgt{background:var(--bla);border-color:var(--bla);color:#fff}
 .fane h3{font-size:1rem;margin:14px 0 4px}
-.fane p,.fane li{font-size:.93rem;line-height:1.5}
+.fane p,.fane li{font-size:.93rem;line-height:1.5;max-width:68ch}
+@media(max-width:480px){.faner{gap:5px}.faner button{padding-left:10px;padding-right:10px}}
 .fane ul{padding-left:20px;margin:6px 0}
 a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--linje);text-align:right;font-weight:600;color:var(--tekst2);font-size:.9rem;letter-spacing:.02em}
@@ -167,6 +169,7 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
 /* ---------- Tilbakemelding ---------- */
 .panel .bunnrad{position:sticky;bottom:calc(-1*max(20px,env(safe-area-inset-bottom)));background:var(--flate);margin:14px 0 0;padding:10px 0 max(14px,env(safe-area-inset-bottom))}
 .bunnrad .sig{margin-top:10px}
+@media(max-height:500px){.panel .bunnrad{position:static}}   /* lav skjerm: mer plass til teksten */
 #tbKnapp{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:#1f7a4a;color:#fff;font-weight:700}
 #tbVindu{z-index:25}
 #tbVindu [hidden]{display:none}
@@ -333,7 +336,7 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "1.8";
+const VERSJON = "1.9";
 
 /* ---------- Språk ---------- */
 const SPRAK = {
@@ -1301,8 +1304,6 @@ function visHjelp(fane){
     <p class="sig" id="sig">Et Enur-program · versjon ${VERSJON}</p></div>`);
   $("tbKnapp").onclick = () => { lukkPanel(); aapneTilbake(); };
   $("panel").querySelectorAll("[data-fane]").forEach(b => b.onclick = () => visHjelp(b.dataset.fane));
-  const rad = $("panel").querySelector(".faner"), valgt = rad.querySelector(".valgt");   // hold den valgte fanen synlig
-  rad.scrollLeft = valgt.offsetLeft - rad.offsetLeft - (rad.clientWidth - valgt.offsetWidth) / 2;
   if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
 }
 $("omknapp").addEventListener("click", () => visHjelp());

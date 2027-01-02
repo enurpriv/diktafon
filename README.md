@@ -1,12 +1,13 @@
 # Diktafon 🎙️
 
 **Adresse:** https://enurpriv.github.io/diktafon/  
-**Versjon:** 1.9
+**Versjon:** 2.0
 
 ## Hva programmet gjør
 En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
 
-- **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Skjermtekstene er på norsk. Dansk gjenkjennes litt svakere. Den store kommandolisten har knapper for norsk, svensk og dansk, så du kan se kommandoene på et annet språk uten å bytte. Flaggene er tegnet i appen, så de vises også på Windows.
+- **Språk (🇳🇴 NO / 🇸🇪 SV / 🇩🇰 DA):** knappen ved tittelen. Hvert diktat husker sitt språk, og nye diktater får det du valgte sist. Kommandoene finnes på hvert språk (svensk «sätt komma», «sätt punkt», «sätt nytt stycke», «Direktiv radera sista meningen»; dansk «sæt komma», «sæt punktum», «sæt nyt afsnit», «Direktiv slet sidste sætning»). «Direktiv» er likt på alle språk, og de norske kommandoene virker alltid. Dansk gjenkjennes litt svakere. Den store kommandolisten har knapper for norsk, svensk og dansk, så du kan se kommandoene på et annet språk uten å bytte. Flaggene er tegnet i appen, så de vises også på Windows.
+- **Språk på skjermen:** norsk eller svensk, velges med samme knapp eller i innstillingene, og huskes. Skjermen og talen kan ha hvert sitt språk. Adressen med `#sv` eller `#no` bakerst åpner rett på språket. Har du ikke valgt talespråk, følger det skjermen.
 - **Hjelp (gul «?» øverst til høyre):** faner med Slik bruker du, Kommandoer, Lister, Språk, Lagre og dele, Tips og feil, Personvern, Hvem står bak?. Kommandoer-fanen viser eksempler på språket du har valgt. Nederst står «Et Enur-program · versjon 1.8».
 
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med frivillig e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingen diktater følger med.
@@ -36,12 +37,17 @@ En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett i
 | Fil | Hva den er |
 | --- | --- |
 | `index.html` | Hele appen: talegjenkjenning, kommandoer, lagring, Word-fil og deling |
+| `sprak.js` | Den svenske skjermteksten og språkvalget. Ny norsk tekst må også inn her |
+| `verktoy/sprak-test.js` | Prøver begge språk i en nettleser, med liksomtale |
+| `verktoy/enfil.py` | Samler programmet i én fil til den private prøvesiden |
 | `manifest.json` | Navn, farge og ikon når appen installeres |
 | `sw.js` | Gjør at appen kan installeres på mobilen |
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 | `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
+Versjon 2.0 (2.1.2027): alt på skjermen på norsk og svensk.
+
 Versjon 1.9 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
 
 Versjon 1.8 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.

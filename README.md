@@ -1,7 +1,7 @@
 # Diktafon 🎙️
 
 **Adresse:** https://enurpriv.github.io/diktafon/  
-**Versjon:** 2.0
+**Versjon:** 2.1
 
 ## Hva programmet gjør
 En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett inn i et dokument, som du bearbeider selv etterpå.
@@ -46,6 +46,8 @@ En diktafon som skriver det du sier på norsk bokmål, svensk eller dansk rett i
 | `.github/workflows/del-cloudflare.yml` | Legger en ren kopi (uten README og GitHub-spor) ut på Cloudflare hver gang appen endres |
 
 ## Status
+Versjon 2.1 (2.1.2027): lysegrønn knapp «Flere programmer i Enurs verksted» nederst under «?», synlig på alle faner.
+
 Versjon 2.0 (2.1.2027): alt på skjermen på norsk og svensk.
 
 Versjon 1.9 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.

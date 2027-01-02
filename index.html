@@ -215,6 +215,8 @@ table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text
 .tomrad #tommel[aria-pressed=true]{background:#bfe8cd;box-shadow:inset 0 0 0 3px #1f7a4c}
 .tomrad #tommelSvar{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;text-align:center}
 .tomrad #tommelSvar:empty{display:none}
+.tomrad a.tilverksted{flex:1 0 100%;display:flex;align-items:center;justify-content:center;min-height:48px;margin:8px 0 0;padding:6px 8px;border-radius:14px;background:#d5ecdc;color:#17603b;font-size:16px;font-weight:800;line-height:1.25;text-align:center;text-decoration:none}
+@media(orientation:landscape) and (max-height:560px){.tomrad a.tilverksted{flex:1 1 auto;margin:0}#tommelSvar{order:1}.tomrad #tbKnapp{flex:1 1 auto;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -340,7 +342,7 @@ const STD = { nokkel:"Direktiv", tegnord:"Sett", pause:60, autopunkt:3, lyttVedS
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("diktafon-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("diktafon-inn", JSON.stringify(inn));
 document.documentElement.style.setProperty("--skrift", inn.skrift + "rem");
-const VERSJON = "2.0";
+const VERSJON = "2.1";
 
 /* ---------- Språk du snakker (skjermspråket ligger i sprak.js) ---------- */
 const SPRAK = {
@@ -1326,9 +1328,9 @@ function visHjelp(fane){
     <h2>Om Diktafon</h2>
     <div class="faner" role="tablist">${HJELP.map(([id, navn]) => `<button role="tab" data-fane="${id}" class="${id === fane ? "valgt" : ""}" aria-selected="${id === fane}">${navn}</button>`).join("")}</div>
     <div class="fane">${lag()}</div>
-    <div class="bunnrad"><div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Diktafon" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
+    <div class="bunnrad"><div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="${tommelGitt}" aria-label="Tommel opp for Diktafon" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p><a class="tilverksted" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">🧰 Flere programmer i Enurs verksted</a></div>
     <p class="sig" id="sig" data-s>${tr("Et Enur-program · versjon {0}", VERSJON)}</p></div>`, () => visHjelp(fane));
-  const fl = $("panel").querySelector(".flere"); if (fl && SKJERM === "sv") fl.href += "#sv";
+  if (SKJERM === "sv") $("panel").querySelectorAll(".flere, .tilverksted").forEach(a => a.href += "#sv");
   $("tbKnapp").onclick = () => { lukkPanel(); aapneTilbake(); };
   $("panel").querySelectorAll("[data-fane]").forEach(b => b.onclick = () => visHjelp(b.dataset.fane));
   if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();

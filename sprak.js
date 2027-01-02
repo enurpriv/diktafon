@@ -87,6 +87,7 @@ const SV = {
   "Liker du dette programmet?": "Gillar du det här programmet?",
   "Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.": "Då hittar du kanske fler som du gillar i Enurs verkstad. Allt är gratis, och inget behöver installeras.",
   "Se flere programmer": "Se fler program",
+  "🧰 Flere programmer i Enurs verksted": "🧰 Fler program i Enurs verkstad",
   "Angre": "Ångra",
   "Slett": "Radera",
   "Sikker?": "Säker?",
